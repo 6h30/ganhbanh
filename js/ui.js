@@ -1,0 +1,352 @@
+/* Giao diện: màn hình chính, bản đồ, sổ ca, màn chơi, các bảng phủ.
+   Chỉ đọc trạng thái từ GB.Level / GB.Save và gọi các hàm của chúng. */
+window.GB = window.GB || {};
+
+GB.UI = (function () {
+  const app = document.getElementById('app');
+  const overlay = document.getElementById('overlay');
+  let level = null;       // màn đang chơi (GB.Level) hoặc null khi ở ngoài
+  let resultShown = false;
+  let pending = null;     // ca đang xem trong sổ: {r, l}
+  let screen = 'home';    // 'home' | 'map' | 'play'
+
+  const $ = id => document.getElementById(id);
+  const S = GB.Save;
+  const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  const ico = (k, e, cls) => GB.sprite('ui.' + k, e, cls || 'ico');
+  const boostIco = b => GB.sprite('ui.boost_' + b.id, b.emoji);
+
+  function closeOverlay() { overlay.className = ''; overlay.innerHTML = ''; }
+  function openOverlay(html) { overlay.className = 'on'; overlay.innerHTML = html; }
+
+  /* ---------- Hình một món ---------- */
+
+  function dishHTML(r, key) {
+    if (GB.isDrink(r, key)) return GB.sprite('drink.' + key, r.drink.emoji, 'dish');
+    if (GB.ASSETS['dish.' + key]) return GB.sprite('dish.' + key, '', 'dish');
+    const p = GB.parseKey(key);
+    const base = r.bases.find(b => b.id === p.base);
+    const tops = p.tops.map(t => GB.sprite('top.' + t, r.toppings.find(x => x.id === t).emoji, 'tp')).join('');
+    return '<span class="dishwrap">' + GB.sprite('base.' + base.id + '.cooked', base.emoji, 'dish') +
+      (tops ? '<span class="tps">' + tops + '</span>' : '') + '</span>';
+  }
+
+  /* ---------- Màn hình chính ---------- */
+
+  function showHome() {
+    level = null; pending = null; screen = 'home'; closeOverlay();
+    const bg = GB.ASSETS['bg.home'];
+    const n = S.nextLevel();
+    app.className = 'playing';
+    app.innerHTML =
+      '<div class="home ' + (bg ? 'hasbg' : '') + '"' + (bg ? ' style="background-image:url(' + bg + ')"' : '') + '>' +
+        '<div class="hpill p1">' + ico('star', '★') + '<b>' + S.totalStars() + '</b></div>' +
+        '<div class="hpill p2">' + ico('coin', '🪙') + '<b>' + S.coins() + '</b></div>' +
+        '<h1 class="htitle">Gánh Bánh</h1>' +
+        '<button class="hbtn b1" data-act="map" aria-label="Bản đồ các quán"><span>🗺️</span></button>' +
+        '<button class="hbtn b2" data-act="book" aria-label="Sổ bánh"><span>📖</span></button>' +
+        '<button class="hbtn b3" data-act="upgrades" aria-label="Nâng cấp bếp"><span>🥄</span></button>' +
+        '<button class="hstart" data-act="intro" data-a="' + n.r + '" data-b="' + n.l + '">' +
+          '<small>' + GB.RESTAURANTS[n.r].name + '</small>Vào ca ' + (n.l + 1) + '</button>' +
+      '</div>';
+  }
+
+  /* ---------- Bản đồ ---------- */
+
+  function showMap() {
+    level = null; pending = null; screen = 'map'; app.className = ''; closeOverlay();
+    let html = '<div class="map"><header class="maphead">' +
+      '<button class="back" data-act="home" aria-label="Về màn hình chính">‹</button><h1>Các quán</h1>' +
+      '<div class="mapstats"><span>🪙 ' + S.coins() + '</span><span>★ ' + S.totalStars() + '</span></div></header>' +
+      '<div class="rlist">';
+    GB.RESTAURANTS.forEach((r, ri) => {
+      const open = S.restaurantUnlocked(ri);
+      html += '<section class="rcard ' + (open ? '' : 'locked') + '" style="--c:' + r.theme.counter + '">' +
+        '<div class="rtitle"><span class="remo">' + r.emoji + '</span><div><h2>' + (ri + 1) + '. ' + r.name + '</h2>' +
+        '<p>' + r.bases.map(b => b.name).join(' · ') + ' · ' + r.drink.name + '</p></div></div>';
+      if (open) {
+        html += '<div class="lvls">';
+        for (let li = 0; li < GB.LEVELS_PER_RESTAURANT; li++) {
+          const ok = S.levelUnlocked(ri, li);
+          html += '<button class="lvl" ' + (ok ? 'data-act="intro" data-a="' + ri + '" data-b="' + li + '"' : 'disabled') +
+            ' aria-label="Ca ' + (li + 1) + '">' +
+            '<b>' + (ok ? li + 1 : '🔒') + '</b><small>' + (ok ? stars(S.stars(ri, li)) : '') + '</small></button>';
+        }
+        html += '</div>';
+      } else {
+        html += '<p class="lockmsg">🔒 Hoàn thành quán trước để mở khóa</p>';
+      }
+      html += '</section>';
+    });
+    html += '</div><footer class="mapfoot"><button class="link" data-act="reset">Xóa tiến trình</button></footer></div>';
+    app.innerHTML = html;
+  }
+
+  /* ---------- Sổ ca: mục tiêu và trợ giúp trước khi mở bán ---------- */
+
+  function showIntro(ri, li) {
+    pending = { r: ri, l: li };
+    const r = GB.RESTAURANTS[ri], cfg = GB.levelConfig(ri, li);
+    openOverlay('<div class="panel book">' +
+      '<button class="x" data-act="close" aria-label="Đóng">✕</button>' +
+      '<div class="page">' +
+        '<h2 class="badge">Ca ' + (li + 1) + '</h2><p class="shop">' + r.name + '</p>' +
+        '<h3>Mục tiêu</h3>' +
+        '<div class="goal">' + ico('customers', '👥', '') + '<b>' + cfg.customers + ' khách</b></div>' +
+        '<div class="goal">' + ico('thumb', '👍', '') + '<b>' + cfg.goal + ' lượt thích</b></div>' +
+        '<div class="menu">' + cfg.pool.map(k => dishHTML(r, k)).join('') + '</div>' +
+      '</div>' +
+      '<div class="page">' +
+        '<h3>Trợ giúp</h3>' +
+        '<div class="bsts">' + GB.BOOSTERS.map(b =>
+          '<div class="bst">' + boostIco(b) + '<b>x' + S.booster(b.id) + '</b><small>' + b.desc + '</small>' +
+          '<button class="buy" data-act="buyBoost" data-a="' + b.id + '">+1 · ' + b.price + ' xu</button></div>').join('') +
+        '</div>' +
+        '<p class="wallet">Bạn có ' + S.coins() + ' xu</p>' +
+        '<button class="btn ghost" data-act="upgrades">Nâng cấp bếp</button>' +
+        '<button class="btn big" data-act="open">Mở bán</button>' +
+      '</div></div>');
+  }
+
+  /* ---------- Nâng cấp bếp ---------- */
+
+  function showUpgrades() {
+    const up = S.upgrades();
+    openOverlay('<div class="panel wide">' +
+      '<button class="x" data-act="close" aria-label="Đóng">✕</button>' +
+      '<h2>Nâng cấp bếp</h2><p class="wallet">Bạn có ' + S.coins() + ' xu</p>' +
+      GB.UPGRADES.map(u => {
+        const cost = S.upgradeCost(u.id);
+        const pips = u.costs.map((_, i) => '<i class="' + (i < up[u.id] ? 'on' : '') + '"></i>').join('');
+        return '<div class="urow"><div class="uinfo"><b>' + u.name + '</b><small>' + u.desc + '</small>' +
+          '<span class="pips">' + pips + '</span></div>' +
+          (cost === null ? '<span class="maxed">Tối đa</span>'
+            : '<button class="buy" data-act="buyUp" data-a="' + u.id + '"' + (S.coins() < cost ? ' disabled' : '') + '>' + cost + ' xu</button>') +
+          '</div>';
+      }).join('') +
+      '</div>');
+  }
+
+  /* ---------- Sổ bánh: các món đã mở ---------- */
+
+  function showBook() {
+    openOverlay('<div class="panel wide">' +
+      '<button class="x" data-act="close" aria-label="Đóng">✕</button><h2>Sổ bánh</h2>' +
+      GB.RESTAURANTS.map((r, ri) => {
+        const open = S.restaurantUnlocked(ri);
+        return '<div class="brow ' + (open ? '' : 'locked') + '"><b>' + (ri + 1) + '. ' + r.name + '</b>' +
+          (open ? '<div class="menu">' + r.dishes.map(k => '<span title="' + GB.dishName(r, k) + '">' + dishHTML(r, k) + '</span>').join('') + '</div>'
+                : '<small>🔒 Chưa mở</small>') + '</div>';
+      }).join('') + '</div>');
+  }
+
+  /* ---------- Màn chơi ---------- */
+
+  function startLevel(ri, li) {
+    level = new GB.Level(ri, li);
+    resultShown = false; pending = null; screen = 'play';
+    closeOverlay();
+    const r = level.r;
+    const bg = GB.ASSETS['bg.' + r.id];
+    app.className = 'playing';
+    app.innerHTML =
+      '<div class="play ' + (bg ? 'hasbg' : '') + '" style="--wall:' + r.theme.wall + ';--counter:' + r.theme.counter + ';' +
+      (bg ? 'background-image:url(' + bg + ')' : '') + '">' +
+        '<div class="hud">' +
+          '<button class="round" data-act="pause" aria-label="Tạm dừng">' + ico('pause', '⏸') + '</button>' +
+          '<div class="pill">' + ico('customers', '👥') + '<b id="h-left"></b></div>' +
+          '<div class="pill grow">' + ico('thumb', '👍') + '<div class="meter"><i id="h-like"></i></div><b id="h-liketxt"></b></div>' +
+          '<div class="pill">' + ico('flame', '🔥') + '<b id="h-combo"></b></div>' +
+          '<div class="pill">' + ico('flame_x', '♨️') + '<b id="h-burnt"></b></div>' +
+          '<div class="pill">' + ico('coin', '🪙') + '<b id="h-coins"></b></div>' +
+        '</div>' +
+        '<div class="side">' + GB.BOOSTERS.map(b =>
+          '<button class="bbtn" id="bb-' + b.id + '" data-act="boost" data-a="' + b.id + '" aria-label="' + b.name + ': ' + b.desc + '">' +
+          boostIco(b) + '<b id="bn-' + b.id + '"></b></button>').join('') + '</div>' +
+        '<div class="custs" id="custs"></div>' +
+        '<div class="counter" id="counter"></div>' +
+        '<div class="msgbar"><span id="msg"></span></div>' +
+      '</div>';
+    renderDynamic();
+  }
+
+  function customersHTML(L) {
+    return L.customers.map((c, i) => {
+      if (!c) return '<div class="cust empty"></div>';
+      return '<div class="cust">' +
+        '<div class="face">' + GB.sprite(['face.' + c.face + '.' + c.mood, 'face.' + c.face], GB.FACES[c.face]) + '</div>' +
+        '<div class="card"><div class="pat"><i id="pat-' + i + '"></i></div><div class="orders">' +
+        c.orders.map(o => '<div class="ord ' + (o.done ? 'done' : '') + '">' + dishHTML(L.r, o.key) + '</div>').join('') +
+        '</div></div></div>';
+    }).join('');
+  }
+
+  function cookersHTML(L, base, side) {
+    const tray = GB.under('station.' + L.r.id + '.cooker');
+    return '<div class="cookers ' + side + '">' + L.cookers[base.id].map((it, i) => {
+      let inner = '', cls = 'empty';
+      if (it) {
+        cls = it.state;
+        const pre = 'base.' + base.id + '.';
+        const keys = it.state === 'cook' ? [pre + 'frying', pre + 'raw'] : it.state === 'done' ? [pre + 'cooked'] : [pre + 'burnt'];
+        const emo = it.state === 'cook' ? base.raw : it.state === 'done' ? base.emoji : '⚫';
+        inner = GB.sprite(keys, emo, 'food') +
+          (it.state !== 'burnt' ? '<span class="bar"><i id="ck-' + base.id + '-' + i + '"></i></span>' : '');
+      }
+      return '<button class="slot cooker ' + cls + (tray ? ' art' : '') + '" data-act="cooker" data-a="' + base.id + '" data-b="' + i + '">' +
+        tray + inner + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function toppingsHTML(list, side) {
+    return '<div class="tops ' + side + '">' + list.map(t =>
+      '<button class="slot top' + (GB.ASSETS['top.' + t.id] ? ' art' : '') + '" data-act="top" data-a="' + t.id + '">' + GB.sprite('top.' + t.id, t.emoji) +
+      '<small>' + t.name + '</small></button>').join('') + '</div>';
+  }
+
+  function doughHTML(base, side) {
+    const art = GB.under('dough.' + base.id);
+    return '<button class="dough ' + side + (art ? ' art' : '') + '" data-act="dough" data-a="' + base.id + '" aria-label="' + base.name + '">' +
+      (art || '<span class="pile">' + GB.sprite('base.' + base.id + '.raw', base.raw).repeat(3) + '</span><small>' + base.name + '</small>') +
+      '</button>';
+  }
+
+  function counterHTML(L) {
+    const r = L.r, half = Math.floor(r.toppings.length / 2);
+    const plateArt = GB.under('station.' + r.id + '.plate');
+    const plates = '<div class="plates">' + L.plates.map((it, i) =>
+      '<button class="slot plate ' + (it ? 'full' : '') + (plateArt ? ' art' : '') + '" data-act="plate" data-a="' + i + '">' +
+      plateArt + (it ? dishHTML(r, GB.dishKey(it.base, it.tops)) : '') + '</button>').join('') +
+      '<button class="slot trash ' + (L.trash ? 'on' : '') + '" data-act="trash" aria-label="Bỏ món">🗑</button></div>';
+    const drinks = '<div class="drinks">' + L.drinks.map((d, i) =>
+      '<button class="slot drink ' + (d.ready ? 'ready' : '') + '" data-act="drink" data-a="' + i + '">' +
+      (d.ready ? GB.sprite('drink.' + r.drink.id, r.drink.emoji)
+        : (GB.ASSETS['drink.' + r.drink.id + '.empty'] ? GB.sprite('drink.' + r.drink.id + '.empty', '') : '') +
+          '<span class="bar"><i id="dk-' + i + '"></i></span>') +
+      '</button>').join('') + '</div>';
+    return cookersHTML(L, r.bases[0], 'left') + toppingsHTML(r.toppings.slice(0, half), 'left') + plates +
+      toppingsHTML(r.toppings.slice(half), 'right') + cookersHTML(L, r.bases[1], 'right') +
+      doughHTML(r.bases[0], 'left') + drinks + doughHTML(r.bases[1], 'right');
+  }
+
+  /* Vẽ lại phần thay đổi cấu trúc (khách, quầy). Chỉ gọi khi level.dirty. */
+  function renderDynamic() {
+    $('custs').innerHTML = customersHTML(level);
+    $('counter').innerHTML = counterHTML(level);
+    level.dirty = false;
+  }
+
+  /* Cập nhật mỗi khung hình: thanh tiến trình và số liệu. */
+  function renderFrame() {
+    const L = level, r = L.r;
+    $('h-left').textContent = L.remaining();
+    $('h-like').style.width = Math.min(100, L.likes / L.cfg.goal * 100) + '%';
+    $('h-liketxt').textContent = L.likes + '/' + L.cfg.goal;
+    $('h-combo').textContent = 'x' + L.combo;
+    $('h-burnt').textContent = L.burnt;
+    $('h-coins').textContent = L.coins;
+    $('msg').textContent = L.msg;
+    GB.BOOSTERS.forEach(b => {
+      const n = S.booster(b.id);
+      $('bn-' + b.id).textContent = n;
+      $('bb-' + b.id).classList.toggle('none', n <= 0);
+    });
+
+    L.customers.forEach((c, i) => {
+      const el = c && $('pat-' + i); if (!el) return;
+      const f = Math.max(0, c.pat / c.max);
+      el.style.height = f * 100 + '%';
+      el.style.background = L.freezeT > 0 ? '#4aa3ff' : f > 0.5 ? '#4caf50' : f > 0.25 ? '#f5b301' : '#e53935';
+    });
+    r.bases.forEach(b => L.cookers[b.id].forEach((it, i) => {
+      const el = it && $('ck-' + b.id + '-' + i); if (!el) return;
+      const ct = L.cookTime(b);
+      const f = it.state === 'cook' ? it.t / ct : (it.t - ct) / b.burnTime;
+      el.style.width = Math.min(100, f * 100) + '%';
+    }));
+    L.drinks.forEach((d, i) => {
+      const el = !d.ready && $('dk-' + i); if (el) el.style.width = Math.min(100, d.t / r.drink.brewTime * 100) + '%';
+    });
+  }
+
+  /* ---------- Bảng phủ: tạm dừng, kết quả ---------- */
+
+  function showPause() {
+    level.paused = true;
+    openOverlay('<div class="panel"><h2>Tạm dừng</h2>' +
+      '<button class="btn" data-act="resume">Chơi tiếp</button>' +
+      '<button class="btn ghost" data-act="retry">Chơi lại</button>' +
+      '<button class="btn ghost" data-act="home">Về màn hình chính</button></div>');
+  }
+
+  function showResult() {
+    resultShown = true;
+    const L = level, win = L.stars > 0;
+    const hasNext = win && L.lIdx + 1 < GB.LEVELS_PER_RESTAURANT;
+    const lastOfShop = win && !hasNext && L.rIdx + 1 < GB.RESTAURANTS.length;
+    openOverlay('<div class="panel"><h2>' + (win ? 'Hết ca, đạt rồi!' : 'Chưa đạt') + '</h2>' +
+      '<div class="bigstars">' + stars(L.stars) + '</div>' +
+      '<p>👍 ' + L.likes + '/' + L.cfg.goal + ' khách hài lòng<br>🪙 +' + L.coins + ' xu' +
+      (L.burnt ? '<br>Bánh cháy: ' + L.burnt : '') + '</p>' +
+      (lastOfShop ? '<p class="unlock">Mở khóa: ' + GB.RESTAURANTS[L.rIdx + 1].name + '</p>' : '') +
+      (hasNext ? '<button class="btn" data-act="intro" data-a="' + L.rIdx + '" data-b="' + (L.lIdx + 1) + '">Ca tiếp</button>' : '') +
+      '<button class="btn ' + (hasNext ? 'ghost' : '') + '" data-act="retry">Chơi lại</button>' +
+      '<button class="btn ghost" data-act="home">Về màn hình chính</button></div>');
+  }
+
+  /* Đóng bảng phủ: quay về sổ ca nếu đang mở dở, không thì về màn phía dưới. */
+  function closePanel(fromIntro) {
+    if (pending && !fromIntro) return showIntro(pending.r, pending.l);
+    pending = null;
+    if (screen === 'play') return showHome();   // màn chơi phía dưới đã kết thúc
+    closeOverlay();
+    if (screen === 'home') showHome(); else showMap();   // cập nhật số xu, sao
+  }
+
+  /* ---------- Bắt thao tác ---------- */
+
+  function onTap(e) {
+    const b = e.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    const a = b.dataset.a, n = Number(b.dataset.b);
+    switch (b.dataset.act) {
+      case 'home': showHome(); break;
+      case 'map': showMap(); break;
+      case 'book': showBook(); break;
+      case 'upgrades': showUpgrades(); break;
+      case 'intro': showIntro(Number(a), n); break;
+      case 'open': startLevel(pending.r, pending.l); break;
+      case 'close': closePanel(!!b.closest('.book')); break;
+      case 'buyBoost': if (!S.buyBooster(a)) alert('Không đủ xu.'); showIntro(pending.r, pending.l); break;
+      case 'buyUp': S.buyUpgrade(a); showUpgrades(); break;
+      case 'reset': if (confirm('Xóa toàn bộ tiến trình?')) { S.reset(); showMap(); } break;
+      case 'retry': startLevel(level.rIdx, level.lIdx); break;
+      case 'pause': showPause(); break;
+      case 'resume': level.paused = false; closeOverlay(); break;
+      case 'boost': level.useBooster(a); break;
+      case 'dough': level.tapDough(a); break;
+      case 'cooker': level.tapCooker(a, n); break;
+      case 'top': level.tapTopping(a); break;
+      case 'plate': level.tapPlate(Number(a)); break;
+      case 'drink': level.tapDrink(Number(a)); break;
+      case 'trash': level.toggleTrash(); break;
+    }
+  }
+  // Dùng click cho nút menu, pointerdown cho quầy để phản hồi nhanh và không mất thao tác khi vẽ lại.
+  document.addEventListener('pointerdown', e => { if (e.target.closest('.counter')) onTap(e); });
+  document.addEventListener('click', e => { if (!e.target.closest('.counter')) onTap(e); });
+
+  /* Gọi mỗi khung hình từ main.js */
+  function frame(dt) {
+    if (!level || screen !== 'play') return;
+    level.update(dt);
+    if (level.dirty) renderDynamic();
+    renderFrame();
+    if (level.over && !resultShown) showResult();
+  }
+
+  return {
+    showHome: showHome, showMap: showMap, showIntro: showIntro, showUpgrades: showUpgrades, showBook: showBook,
+    startLevel: startLevel, frame: frame, current: () => level,
+  };
+})();

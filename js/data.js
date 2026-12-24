@@ -6,6 +6,13 @@ GB.LEVELS_PER_RESTAURANT = 10;  // số ca mỗi cửa hàng (10 ca x 3 sao = 30
 GB.CUSTOMER_SLOTS = 3;
 GB.FACES = ['👩', '🧑‍🎓', '👵', '👨‍💼'];
 
+/* Hỗ trợ chọn trước khi mở bán, có tác dụng suốt cả ca. Mỗi lần dùng tốn một cái. */
+GB.PREPS = [
+  { id: 'noburn', name: 'Găng chống cháy', emoji: '🧤', desc: 'Cả ca không bánh nào cháy',      price: 300 },
+  { id: 'calm',   name: 'Khách dễ tính',   emoji: '🍵', desc: 'Cả ca khách chờ lâu gấp đôi',    price: 300 },
+  { id: 'extra',  name: 'Thêm giờ bán',    emoji: '⏰', desc: 'Thêm 3 khách, mục tiêu giữ nguyên', price: 250 },
+];
+
 /* Trợ giúp dùng trong màn chơi. price: giá mua thêm 1 cái. */
 GB.BOOSTERS = [
   { id: 'love',  name: 'Khách vui',   emoji: '😍', desc: 'Làm đầy kiên nhẫn của mọi khách', price: 150 },

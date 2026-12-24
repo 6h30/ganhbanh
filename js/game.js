@@ -7,6 +7,10 @@ GB.Level = function (rIdx, lIdx, opts) {
   this.rIdx = rIdx; this.lIdx = lIdx; this.r = r;
   this.cfg = GB.levelConfig(rIdx, lIdx);
   this.endless = !!(opts && opts.endless);
+  this.preps = (opts && opts.preps) || [];                // hỗ trợ cả ca đã chọn ở sổ ca
+  this.noBurn = this.preps.includes('noburn');
+  this.patMul = this.preps.includes('calm') ? 0.5 : 1;
+  if (this.preps.includes('extra')) this.cfg.customers += 3;
   if (this.endless) {   // chợ phiên: khách đến mãi, nhanh dần; để mất đủ số khách thì hết phiên
     Object.assign(this.cfg, { customers: Infinity, goal: Infinity, pool: r.dishes.slice(), maxItems: 2,
       rule: { type: 'likes' }, patience: 26, spawnEvery: 5, multi: 0.4, burnMul: 1 });
@@ -66,7 +70,7 @@ GB.Level.prototype.update = function (dt) {
   if (this.freezeT > 0) this.freezeT -= dt;
   this.customers.forEach((c, i) => {
     if (!c) return;
-    if (this.freezeT <= 0) c.pat -= dt;
+    if (this.freezeT <= 0) c.pat -= dt * this.patMul;
     const f = c.pat / c.max;
     const mood = f > 0.6 ? 'happy' : f > 0.3 ? 'neutral' : 'angry';
     if (mood !== c.mood) { c.mood = mood; this.dirty = true; }
@@ -80,7 +84,7 @@ GB.Level.prototype.update = function (dt) {
   r.bases.forEach(b => {
     const ct = this.cookTime(b);
     this.cookers[b.id].forEach(it => {
-      if (!it || it.state === 'burnt') return;
+      if (!it || it.state === 'burnt' || (this.noBurn && it.state === 'done')) return;
       it.t += dt;
       if (it.state === 'cook' && it.t >= ct) { it.state = 'done'; this.dirty = true; this.fx.push('ding'); }
       else if (it.state === 'done' && it.t >= ct + this.burnTime(b)) { it.state = 'burnt'; this.burnt++; this.dirty = true; this.fx.push('burn'); this.checkRule(); }

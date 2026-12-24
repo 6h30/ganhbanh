@@ -6,7 +6,7 @@ GB.Save = (function () {
   const fresh = () => ({
     coins: 0, gems: 0, stars: {},
     meta: {},                                               // hoạt động hằng ngày, thành tựu... (xem meta.js)
-    boosters: { love: 3, candy: 3, bell: 3 },
+    boosters: { love: 3, candy: 3, bell: 3, noburn: 1, calm: 1, extra: 1 },
     equip: {},                                              // 'cửa hàng.dụng cụ' -> cấp 0..2
     settings: { soundVol: 4, musicVol: 3, vibrate: true, lang: 'vi' },   // âm lượng 0..5
     profile: { name: 'Chủ quán', avatar: 0 },
@@ -71,7 +71,7 @@ GB.Save = (function () {
     booster: k => data.boosters[k] || 0,
     useBooster(k) { if (data.boosters[k] > 0) { data.boosters[k]--; write(); } },
     buyBooster(k) {
-      const b = GB.BOOSTERS.find(x => x.id === k);
+      const b = GB.BOOSTERS.concat(GB.PREPS).find(x => x.id === k);
       if (!this.spend(b.price)) return false;
       data.boosters[k]++; write(); return true;
     },

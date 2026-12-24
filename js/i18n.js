@@ -59,7 +59,10 @@ GB.LANGS = [
     'Rau sống': 'Fresh herbs', 'Mỡ hành': 'Scallion oil', 'Trứng muối': 'Salted egg', 'Tương ớt': 'Chili sauce',
     'Chả lụa': 'Pork roll', 'Hạt sen': 'Lotus seeds', 'Dưa hành': 'Pickled onion', 'Củ kiệu': 'Pickled leek',
     'Cà phê sữa đá': 'Iced milk coffee', 'Trà đá': 'Iced tea', 'Sữa đậu nành': 'Soy milk', 'Trà sen': 'Lotus tea', 'Trà mạn': 'Hot tea',
-    'Đĩa bày bánh': 'Serving plates', 'Độ khó': 'Difficulty',
+    'Đĩa bày bánh': 'Serving plates',
+    'Hỗ trợ cả ca': 'Whole-shift helpers', 'Găng chống cháy': 'Fireproof mitt', 'Khách dễ tính': 'Easygoing customers', 'Thêm giờ bán': 'Extra selling time',
+    'Cả ca không bánh nào cháy': 'No cake burns this shift', 'Cả ca khách chờ lâu gấp đôi': 'Customers wait twice as long this shift',
+    'Thêm 3 khách, mục tiêu giữ nguyên': '3 more customers, same goal', 'Độ khó': 'Difficulty',
     'Xoay ngang điện thoại để chơi dễ hơn': 'Rotate your phone to landscape for easier play',
   } };
 

@@ -406,3 +406,10 @@ html, body { overscroll-behavior: none; }
 
 .diff { margin: 0; font-size: 13px; font-weight: 700; color: #7a5a3a; }
 .diff span { letter-spacing: 1px; }
+
+.newcake .tps img.spr { height: 28px; width: 28px; }
+.panel.book .page h3 { margin: 4px 0 0; }
+.prep { position: relative; width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 3px solid #c9b48a; font-size: 30px; line-height: 1; }
+.prep.on { border-color: #3fae3a; background: #d6f5cf; }
+.prep i { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; background: #3fae3a; color: #fff; font-size: 13px; font-style: normal; display: flex; align-items: center; justify-content: center; }
+.prep:disabled { opacity: .45; cursor: default; }

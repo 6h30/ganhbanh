@@ -7,6 +7,7 @@ GB.UI = (function () {
   const overlay = document.getElementById('overlay');
   let level = null;       // màn đang chơi (GB.Level) hoặc null khi ở ngoài
   let resultShown = false;
+  let preps = [];         // hỗ trợ cả ca đang chọn trong sổ ca
   let pending = null;     // ca đang xem trong sổ: {r, l}
   let screen = 'home';    // 'home' | 'map' | 'play'
 
@@ -96,6 +97,7 @@ GB.UI = (function () {
   /* ---------- Sổ ca: mục tiêu và trợ giúp trước khi mở bán ---------- */
 
   function showIntro(ri, li) {
+    if (!pending || pending.r !== ri || pending.l !== li) preps = [];
     pending = { r: ri, l: li };
     const r = GB.RESTAURANTS[ri], cfg = GB.levelConfig(ri, li);
     openOverlay('<div class="panel book">' +
@@ -117,6 +119,13 @@ GB.UI = (function () {
           '<div class="bst">' + boostIco(b) + '<b>x' + S.booster(b.id) + '</b><small>' + b.desc + '</small>' +
           '<button class="buy" data-act="buyBoost" data-a="' + b.id + '">+1 · ' + b.price + ' xu</button></div>').join('') +
         '</div>' +
+        '<h3>Hỗ trợ cả ca</h3>' +
+        '<div class="bsts">' + GB.PREPS.map(b => {
+          const n = S.booster(b.id), on = preps.includes(b.id) && n > 0;
+          return '<div class="bst"><button class="prep ' + (on ? 'on' : '') + '" data-act="prep" data-a="' + b.id + '" aria-pressed="' + on + '" aria-label="' + b.name + '"' + (n > 0 ? '' : ' disabled') + '>' +
+            '<span>' + b.emoji + '</span>' + (on ? '<i>✔</i>' : '') + '</button><b>x' + n + '</b><small>' + b.desc + '</small>' +
+            '<button class="buy" data-act="buyBoost" data-a="' + b.id + '">+1 · ' + b.price + ' xu</button></div>';
+        }).join('') + '</div>' +
         '<p class="wallet">Bạn có ' + S.coins() + ' xu</p>' +
         '<button class="btn ghost" data-act="upgrades">Nâng cấp dụng cụ</button>' +
         '<button class="btn big" data-act="open">Mở bán</button>' +
@@ -200,7 +209,7 @@ GB.UI = (function () {
           '<div class="tutbox"><span id="tuttext"></span><button data-act="tutskip">Bỏ qua</button></div></div>' +
       '</div>';
     GB.localize(app);
-    if (ri === 0 && li === 0 && !opts && !S.tutorialDone()) GB.Tutorial.start(level);
+    if (ri === 0 && li === 0 && !(opts && opts.endless) && !S.tutorialDone()) GB.Tutorial.start(level);
     renderDynamic();
   }
 
@@ -453,7 +462,13 @@ GB.UI = (function () {
       case 'upgrades': showUpgrades(pending ? pending.r : S.nextLevel().r); break;
       case 'upshop': showUpgrades(Number(a)); break;
       case 'intro': showIntro(Number(a), n); break;
-      case 'open': startLevel(pending.r, pending.l); break;
+      case 'prep': preps = preps.includes(a) ? preps.filter(x => x !== a) : preps.concat(a); showIntro(pending.r, pending.l); break;
+      case 'open': {
+        const use = preps.filter(x => S.booster(x) > 0); use.forEach(x => S.useBooster(x)); preps = [];
+        startLevel(pending.r, pending.l, use.length ? { preps: use } : undefined);
+        if (use.length) { level.msg = use.map(x => GB.PREPS.find(q => q.id === x).emoji).join(' '); level.msgT = 4; }
+        break;
+      }
       case 'close': closePanel(!!b.closest('.book')); break;
       case 'buyBoost': if (!S.buyBooster(a)) alert(GB.tr('Không đủ xu.')); showIntro(pending.r, pending.l); break;
       case 'buyUp': if (S.buyEquip(upShop, a)) GB.Audio.play('happy'); showUpgrades(); break;

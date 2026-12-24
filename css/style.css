@@ -225,3 +225,9 @@ html, body { overscroll-behavior: none; }
 .newcake .spr { font-size: 52px; }
 .newcake span { display: flex; flex-direction: column; text-align: left; font-size: 12px; }
 .newcake b { font-size: 18px; color: #a5281f; }
+
+/* Luật riêng của ca */
+.pill.warn { background: #ffd9d4; border-color: #e53935; color: #b71c1c; }
+.goal.rule { font-size: 16px; color: #a5281f; background: #fff; border-radius: 12px; padding: 6px 12px; text-align: left; }
+.failwhy { font-weight: 800; color: #b71c1c; }
+.newcake img.spr { height: 60px; width: 60px; flex: none; }

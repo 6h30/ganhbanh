@@ -93,9 +93,11 @@ GB.UI = (function () {
       '<div class="page">' +
         '<h2 class="badge">Ca ' + GB.levelNo(ri, li) + '</h2><p class="shop">' + r.name + '</p>' +
         '<div class="newcake">' + GB.sprite('base.' + nb.id + '.cooked', nb.emoji) + '<span>Bánh mới<b>' + nb.name + '</b></span></div>' +
-        '<h3>Mục tiêu</h3>' +
+        '<h3>' + GB.RULES[cfg.rule.type].name + '</h3>' +
         '<div class="goal">' + ico('customers', '👥', '') + '<b>' + cfg.customers + ' khách</b></div>' +
         '<div class="goal">' + ico('thumb', '👍', '') + '<b>' + cfg.goal + ' lượt thích</b></div>' +
+        (cfg.rule.type === 'likes' ? '' : '<div class="goal rule">' + (cfg.rule.type === 'burnt' ? ico('flame_x', '♨️', '') : ico('trash', '🗑', '')) +
+          '<b>' + GB.RULES[cfg.rule.type].text(cfg.rule.limit) + '</b></div>') +
         '<div class="menu">' + cfg.pool.map(k => dishHTML(r, k)).join('') + '</div>' +
       '</div>' +
       '<div class="page">' +
@@ -159,7 +161,8 @@ GB.UI = (function () {
           '<div class="pill">' + ico('customers', '👥') + '<b id="h-left"></b></div>' +
           '<div class="pill grow">' + ico('thumb', '👍') + '<div class="meter"><i id="h-like"></i></div><b id="h-liketxt"></b></div>' +
           '<div class="pill">' + ico('flame', '🔥') + '<b id="h-combo"></b></div>' +
-          '<div class="pill">' + ico('flame_x', '♨️') + '<b id="h-burnt"></b></div>' +
+          '<div class="pill" id="p-burnt">' + ico('flame_x', '♨️') + '<b id="h-burnt"></b></div>' +
+          (level.cfg.rule.type === 'trash' ? '<div class="pill" id="p-trash">' + ico('trash', '🗑') + '<b id="h-trash"></b></div>' : '') +
           '<div class="pill">' + ico('coin', '🪙') + '<b id="h-coins"></b></div>' +
         '</div>' +
         '<div class="side">' + GB.BOOSTERS.map(b =>
@@ -248,7 +251,13 @@ GB.UI = (function () {
     $('h-like').style.width = Math.min(100, L.likes / L.cfg.goal * 100) + '%';
     $('h-liketxt').textContent = L.likes + '/' + L.cfg.goal;
     $('h-combo').textContent = 'x' + L.combo;
-    $('h-burnt').textContent = L.burnt;
+    const rule = L.cfg.rule;
+    $('h-burnt').textContent = L.burnt + (rule.type === 'burnt' ? '/' + rule.limit : '');
+    if (rule.type === 'burnt') $('p-burnt').classList.toggle('warn', L.burnt >= rule.limit);
+    if (rule.type === 'trash') {
+      $('h-trash').textContent = L.trashed + '/' + rule.limit;
+      $('p-trash').classList.toggle('warn', L.trashed >= rule.limit);
+    }
     $('h-coins').textContent = L.coins;
     $('msg').textContent = L.msg;
     GB.BOOSTERS.forEach(b => {
@@ -290,7 +299,8 @@ GB.UI = (function () {
     const lastOfShop = L.lIdx + 1 >= GB.LEVELS_PER_RESTAURANT;
     const nr = lastOfShop ? L.rIdx + 1 : L.rIdx, nl = lastOfShop ? 0 : L.lIdx + 1;
     const hasNext = win && nr < GB.RESTAURANTS.length;
-    openOverlay('<div class="panel"><h2>' + (win ? 'Hết ca, đạt rồi!' : 'Chưa đạt') + '</h2>' +
+    openOverlay('<div class="panel"><h2>' + (win ? 'Hết ca, đạt rồi!' : L.failed ? 'Phạm luật của ca' : 'Chưa đạt') + '</h2>' +
+      (L.failed ? '<p class="failwhy">' + L.failed + '</p>' : '') +
       '<div class="bigstars">' + stars(L.stars) + '</div>' +
       '<p>👍 ' + L.likes + '/' + L.cfg.goal + ' khách hài lòng<br>🪙 +' + L.coins + ' xu' +
       (L.burnt ? '<br>Bánh cháy: ' + L.burnt : '') + '</p>' +

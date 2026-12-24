@@ -142,15 +142,28 @@ GB.dishName = function (r, key) {
 /* Số thứ tự ca tính xuyên suốt các quán: 1, 2, 3... */
 GB.levelNo = function (rIdx, lIdx) { return rIdx * GB.LEVELS_PER_RESTAURANT + lIdx + 1; };
 
+/* Luật riêng của từng ca, lần lượt xoay vòng:
+   likes – chiều lòng khách: cần nhiều lượt thích hơn bình thường.
+   burnt – hạn chế bánh cháy: cháy quá limit bánh là thua ngay.
+   trash – hạn chế bỏ thùng rác: bỏ quá limit lần (bánh cháy hay món trên đĩa đều tính) là thua ngay. */
+GB.RULE_ORDER = ['likes', 'burnt', 'trash'];
+GB.RULES = {
+  likes: { name: 'Chiều lòng khách',       text: () => 'Khách khó tính hơn: cần nhiều lượt thích' },
+  burnt: { name: 'Hạn chế bánh cháy',      text: n => 'Không để cháy quá ' + n + ' bánh' },
+  trash: { name: 'Hạn chế bỏ thùng rác',   text: n => 'Không bỏ thùng rác quá ' + n + ' lần' },
+};
+
 /* Công thức độ khó. Chỉnh ở đây để cân bằng toàn bộ game. */
 GB.levelConfig = function (rIdx, lIdx) {
   const r = GB.RESTAURANTS[rIdx];
   const g = GB.levelNo(rIdx, lIdx) - 1;                  // 0, 1, 2... xuyên suốt game
   const bases = r.bases.slice(0, lIdx + 1).map(b => b.id);   // bánh đã mở ở ca này
   const customers = 8 + g;
+  const type = GB.RULE_ORDER[g % GB.RULE_ORDER.length];
   return {
     customers: customers,
-    goal: Math.ceil(customers * 0.7),                    // số khách hài lòng để qua màn
+    goal: Math.ceil(customers * (type === 'likes' ? 0.85 : 0.7)),   // số khách hài lòng để qua màn
+    rule: { type: type, limit: type === 'likes' ? 0 : Math.max(1, 3 - Math.floor(g / 4)) },
     patience: Math.max(18, 30 - g),                      // giây khách chịu chờ
     spawnEvery: Math.max(3, 6 - g * 0.3),                // giây giữa hai khách
     bases: bases,

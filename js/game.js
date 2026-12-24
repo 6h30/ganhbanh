@@ -2,10 +2,15 @@
    Mỗi khi cấu trúc thay đổi (thêm/bớt bánh, khách...) thì đặt this.dirty = true. */
 window.GB = window.GB || {};
 
-GB.Level = function (rIdx, lIdx) {
+GB.Level = function (rIdx, lIdx, opts) {
   const r = GB.RESTAURANTS[rIdx];
   this.rIdx = rIdx; this.lIdx = lIdx; this.r = r;
   this.cfg = GB.levelConfig(rIdx, lIdx);
+  this.endless = !!(opts && opts.endless);
+  if (this.endless) {   // chợ phiên: khách đến mãi, nhanh dần; để mất đủ số khách thì hết phiên
+    Object.assign(this.cfg, { customers: Infinity, goal: Infinity, pool: r.dishes.slice(), maxItems: 2,
+      rule: { type: 'likes' }, patience: 26, spawnEvery: 5 });
+  }
 
   this.customers = Array(GB.CUSTOMER_SLOTS).fill(null);   // {face, orders:[{key,done}], pat, max, mood}
   this.cookers = {};                                      // baseId -> [null | {t, state}]
@@ -35,6 +40,7 @@ GB.Level.prototype.say = function (text) { this.msg = text; this.msgT = 2.2; };
 GB.Level.prototype.cookTime = function (base) { return base.cookTime * this.cookMul; };
 
 GB.Level.prototype.remaining = function () {
+  if (this.endless) return GB.Meta.LIVES - this.lost;
   return this.cfg.customers - this.spawned + this.customers.filter(Boolean).length;
 };
 
@@ -48,7 +54,10 @@ GB.Level.prototype.update = function (dt) {
   this.spawnT -= dt;
   if (this.spawnT <= 0 && this.spawned < this.cfg.customers) {
     const slot = this.customers.indexOf(null);
-    if (slot >= 0) { this.spawnCustomer(slot); this.spawnT = this.cfg.spawnEvery; }
+    if (slot >= 0) {
+      if (this.endless) { this.cfg.spawnEvery = Math.max(2.2, 5 - this.spawned * 0.06); this.cfg.patience = Math.max(13, 26 - this.spawned * 0.2); }
+      this.spawnCustomer(slot); this.spawnT = this.cfg.spawnEvery;
+    }
     else this.spawnT = 0.8;
   }
 
@@ -87,7 +96,7 @@ GB.Level.prototype.update = function (dt) {
   if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.combo = 0; }
   if (this.msgT > 0) { this.msgT -= dt; if (this.msgT <= 0) this.msg = ''; }
 
-  if (this.spawned >= this.cfg.customers && !this.customers.some(Boolean)) this.finish();
+  if (this.endless ? this.lost >= GB.Meta.LIVES : this.spawned >= this.cfg.customers && !this.customers.some(Boolean)) this.finish();
 };
 
 GB.Level.prototype.spawnCustomer = function (slot) {
@@ -108,18 +117,24 @@ GB.Level.prototype.checkRule = function () {
   if (this.over) return;
   if (rule.type === 'burnt' && this.burnt > rule.limit) this.failed = 'Để cháy quá ' + rule.limit + ' bánh.';
   if (rule.type === 'trash' && this.trashed > rule.limit) this.failed = 'Bỏ thùng rác quá ' + rule.limit + ' lần.';
-  if (this.failed) { this.fx.push('lose'); this.over = true; this.stars = 0; GB.Save.addCoins(this.coins); this.dirty = true; }
+  if (this.failed) { this.fx.push('lose'); this.over = true; this.stars = 0; GB.Save.addCoins(this.coins); this.dirty = true; GB.Meta.levelEnd(this, false); }
 };
 
 GB.Level.prototype.finish = function () {
   const c = this.cfg;
   this.over = true;
+  if (this.endless) {
+    this.fx.push('win'); GB.Save.addCoins(this.coins);
+    this.newBest = GB.Meta.endlessDone(this.rIdx, this.coins);
+    return;
+  }
   if (this.likes >= c.goal) this.stars = 1;
   if (this.likes >= Math.ceil((c.goal + c.customers) / 2)) this.stars = 2;
   if (this.likes >= c.customers) this.stars = 3;
   this.fx.push(this.stars ? 'win' : 'lose');
   GB.Save.addCoins(this.coins);
   if (this.stars) GB.Save.setStars(this.rIdx, this.lIdx, this.stars);
+  GB.Meta.levelEnd(this, this.stars > 0);
 };
 
 /* ---------- Phục vụ ---------- */
@@ -136,6 +151,7 @@ GB.Level.prototype.serve = function (key) {
   const c = this.customers[best];
   c.orders.find(o => !o.done && o.key === key).done = true;
 
+  if (GB.isDrink(this.r, key)) GB.Meta.track('drinks', 1);
   this.combo = this.comboT > 0 ? this.combo + 1 : 1;
   this.comboT = GB.Level.COMBO_WINDOW;
   let pay = GB.priceOf(this.r, key) + (this.combo - 1) * 2;
@@ -143,7 +159,7 @@ GB.Level.prototype.serve = function (key) {
   if (c.orders.every(o => o.done)) {
     const tip = Math.round(5 * c.pat / c.max);
     pay += tip;
-    this.likes++;
+    this.likes++; GB.Meta.track('served', 1);
     this.customers[best] = null;
     this.say('+' + pay + ' xu, khách rất hài lòng!'); this.fx.push('happy');
   } else {

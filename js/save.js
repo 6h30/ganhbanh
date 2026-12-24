@@ -4,7 +4,8 @@ window.GB = window.GB || {};
 GB.Save = (function () {
   const KEY = 'ganhbanh.save.v2';   // v2: mỗi loại bánh một cửa hàng, 10 ca
   const fresh = () => ({
-    coins: 0, stars: {},
+    coins: 0, gems: 0, stars: {},
+    meta: {},                                               // hoạt động hằng ngày, thành tựu... (xem meta.js)
     boosters: { love: 3, candy: 3, bell: 3 },
     equip: {},                                              // 'cửa hàng.dụng cụ' -> cấp 0..2
     settings: { soundVol: 4, musicVol: 3, vibrate: true, lang: 'vi' },   // âm lượng 0..5
@@ -18,6 +19,8 @@ GB.Save = (function () {
     if (raw) {
       data.coins = raw.coins || 0;
       data.stars = raw.stars || {};
+      data.gems = raw.gems || 0;
+      data.meta = raw.meta || {};
       Object.assign(data.boosters, raw.boosters);
       Object.assign(data.equip, raw.equip);
       Object.assign(data.settings, raw.settings);
@@ -35,6 +38,13 @@ GB.Save = (function () {
     coins: () => data.coins,
     addCoins(n) { data.coins += n; write(); },
     spend(n) { if (data.coins < n) return false; data.coins -= n; write(); return true; },
+
+    gems: () => data.gems,
+    addGems(n) { data.gems += n; write(); },
+    spendGems(n) { if (data.gems < n) return false; data.gems -= n; write(); return true; },
+    meta: () => data.meta,
+    save: write,
+    addBooster(k, n) { data.boosters[k] = (data.boosters[k] || 0) + n; write(); },
 
     stars: (r, l) => data.stars[id(r, l)] || 0,
     setStars(r, l, n) {

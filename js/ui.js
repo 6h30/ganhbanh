@@ -42,6 +42,7 @@ GB.UI = (function () {
       '<div class="home ' + (bg ? 'hasbg' : '') + '"' + (bg ? ' style="background-image:url(' + bg + ')"' : '') + '>' +
         '<div class="hpill p1">' + ico('star', '★') + '<b>' + S.totalStars() + '</b></div>' +
         '<div class="hpill p2">' + ico('coin', '🪙') + '<b>' + S.coins() + '</b></div>' +
+        '<div class="hpill p3"><span class="ico">💎</span><b>' + S.gems() + '</b></div>' + GB.MetaUI.homeHTML() +
         '<button class="hset" data-act="settings" aria-label="Cài đặt">' + '⚙️' + '</button>' +
         '<h1 class="htitle">Gánh Bánh</h1>' +
         '<button class="hbtn b1" data-act="map" aria-label="Bản đồ các quán"><span>🗺️</span></button>' +
@@ -169,8 +170,8 @@ GB.UI = (function () {
 
   /* ---------- Màn chơi ---------- */
 
-  function startLevel(ri, li) {
-    level = new GB.Level(ri, li);
+  function startLevel(ri, li, opts) {
+    level = new GB.Level(ri, li, opts);
     resultShown = false; pending = null; screen = 'play';
     closeOverlay();
     const r = level.r;
@@ -198,7 +199,7 @@ GB.UI = (function () {
           '<div class="tutbox"><span id="tuttext"></span><button data-act="tutskip">Bỏ qua</button></div></div>' +
       '</div>';
     GB.localize(app);
-    if (ri === 0 && li === 0 && !S.tutorialDone()) GB.Tutorial.start(level);
+    if (ri === 0 && li === 0 && !opts && !S.tutorialDone()) GB.Tutorial.start(level);
     renderDynamic();
   }
 
@@ -279,7 +280,7 @@ GB.UI = (function () {
     const L = level, r = L.r;
     $('h-left').textContent = L.remaining();
     $('h-like').style.width = Math.min(100, L.likes / L.cfg.goal * 100) + '%';
-    $('h-liketxt').textContent = L.likes + '/' + L.cfg.goal;
+    $('h-liketxt').textContent = L.endless ? L.likes : L.likes + '/' + L.cfg.goal;
     $('h-combo').textContent = 'x' + L.combo;
     const rule = L.cfg.rule;
     $('h-burnt').textContent = L.burnt + (rule.type === 'burnt' ? '/' + rule.limit : '');
@@ -402,6 +403,7 @@ GB.UI = (function () {
   function showResult() {
     resultShown = true;
     const L = level, win = L.stars > 0;
+    if (L.endless) return openOverlay(GB.MetaUI.endlessResult(L));
     const lastOfShop = L.lIdx + 1 >= GB.LEVELS_PER_RESTAURANT;
     const nr = lastOfShop ? L.rIdx + 1 : L.rIdx, nl = lastOfShop ? 0 : L.lIdx + 1;
     const hasNext = win && nr < GB.RESTAURANTS.length;
@@ -455,7 +457,7 @@ GB.UI = (function () {
       case 'buyBoost': if (!S.buyBooster(a)) alert(GB.tr('Không đủ xu.')); showIntro(pending.r, pending.l); break;
       case 'buyUp': if (S.buyEquip(upShop, a)) GB.Audio.play('happy'); showUpgrades(); break;
       case 'reset': if (confirm(GB.tr('Xóa toàn bộ tiến trình?'))) { S.reset(); showHome(); } break;
-      case 'retry': startLevel(level.rIdx, level.lIdx); break;
+      case 'retry': startLevel(level.rIdx, level.lIdx, level.endless ? { endless: true } : undefined); break;
       case 'pause': showPause(); break;
       case 'resume': level.paused = false; closeOverlay(); break;
       case 'boost': level.useBooster(a); break;
@@ -465,6 +467,7 @@ GB.UI = (function () {
       case 'plate': level.tapPlate(Number(a)); break;
       case 'drink': level.tapDrink(Number(a)); break;
       case 'trash': level.toggleTrash(); break;
+      default: GB.MetaUI.onTap(b.dataset.act, a, n);
     }
   }
   // Dùng click cho nút menu, pointerdown cho quầy để phản hồi nhanh và không mất thao tác khi vẽ lại.
@@ -488,6 +491,6 @@ GB.UI = (function () {
 
   return {
     showHome: showHome, showMap: showMap, showIntro: showIntro, showUpgrades: showUpgrades, showBook: showBook, showSettings: showSettings, showShop: showShop,
-    startLevel: startLevel, frame: frame, current: () => level,
+    startLevel: startLevel, frame: frame, open: openOverlay, current: () => level,
   };
 })();

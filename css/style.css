@@ -231,3 +231,22 @@ html, body { overscroll-behavior: none; }
 .goal.rule { font-size: 16px; color: #a5281f; background: #fff; border-radius: 12px; padding: 6px 12px; text-align: left; }
 .failwhy { font-weight: 800; color: #b71c1c; }
 .newcake img.spr { height: 60px; width: 60px; flex: none; }
+
+/* ---------- Âm thanh ---------- */
+.hset { position: absolute; right: 2cqw; top: 3.2cqh; width: 7.8cqh; height: 7.8cqh; border-radius: 50%; background: #fbf0d2; border: .6cqh solid #2f6b52; font-size: 3.6cqh; }
+.toggles { display: flex; gap: 8px; }
+.toggle { flex: 1; min-height: 44px; border-radius: 12px; background: #e6dcc6; color: #5a3413; font-size: 14px; padding: 0 8px; }
+.toggle.on { background: #cdeccd; }
+.tips { text-align: left; line-height: 1.6; font-size: 14px; }
+
+/* ---------- Hướng dẫn ca đầu ---------- */
+.tut { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.tutring { position: absolute; border: .7cqh dashed #fff; border-radius: 2.4cqh; box-shadow: 0 0 0 .4cqh #e0452b, 0 0 3cqh #fff; animation: tutpulse .6s ease-in-out infinite alternate; }
+.tutring span { position: absolute; right: -3cqh; bottom: -5cqh; font-size: 7cqh; animation: tuthand .6s ease-in-out infinite alternate; }
+.tutring.wait { border-color: #ffe9a8; box-shadow: none; animation: none; }
+.tutring.wait span { display: none; }
+@keyframes tutpulse { to { transform: scale(1.08); } }
+@keyframes tuthand { to { transform: translate(-1cqh, -1.4cqh); } }
+.tutbox { position: absolute; left: 50%; top: 10.6cqh; transform: translateX(-50%); max-width: 76cqw; background: #fffdf4; border: .5cqh solid #2f7d57; border-radius: 2.4cqh; padding: 1cqh 1.6cqw; display: flex; align-items: center; gap: 1.4cqw; font-size: 2.9cqh; font-weight: 700; color: #4a2a12; pointer-events: auto; box-shadow: 0 .6cqh 1.6cqh rgba(0,0,0,.25); }
+.tutbox button { flex: none; min-height: 5.6cqh; padding: 0 1.4cqw; border-radius: 1.6cqh; background: #e6dcc6; font-size: 2.3cqh; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .tutring, .tutring span, .trash.want { animation: none; } }

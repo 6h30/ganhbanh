@@ -7,6 +7,8 @@ GB.Save = (function () {
     coins: 0, stars: {},
     boosters: { love: 3, candy: 3, bell: 3 },
     upgrades: { speed: 0, plates: 0, patience: 0 },
+    settings: { sound: true, music: true },
+    tutorialDone: false,
   });
   let data = fresh();
 
@@ -17,6 +19,8 @@ GB.Save = (function () {
       data.stars = raw.stars || {};
       Object.assign(data.boosters, raw.boosters);
       Object.assign(data.upgrades, raw.upgrades);
+      Object.assign(data.settings, raw.settings);
+      data.tutorialDone = !!raw.tutorialDone || Object.keys(data.stars).length > 0;   // người chơi cũ không cần học lại
     }
   } catch (e) { /* không đọc được thì chơi với dữ liệu trống */ }
 
@@ -70,6 +74,11 @@ GB.Save = (function () {
       if (cost === null || !this.spend(cost)) return false;
       data.upgrades[k]++; write(); return true;
     },
+
+    setting: k => !!data.settings[k],
+    toggleSetting(k) { data.settings[k] = !data.settings[k]; write(); },
+    tutorialDone: () => data.tutorialDone,
+    setTutorialDone() { data.tutorialDone = true; write(); },
 
     reset() { data = fresh(); write(); },
   };

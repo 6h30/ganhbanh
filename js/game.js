@@ -24,6 +24,7 @@ GB.Level = function (rIdx, lIdx) {
   this.held = null;                                       // bánh cháy đang cầm: {base, i}
   this.trash = false; this.paused = false; this.over = false; this.stars = 0;
   this.msg = ''; this.msgT = 0;
+  this.fx = [];                                           // tên âm thanh chờ phát, ui.js lấy ra mỗi khung hình
   this.dirty = true;
 };
 
@@ -61,7 +62,7 @@ GB.Level.prototype.update = function (dt) {
     if (mood !== c.mood) { c.mood = mood; this.dirty = true; }
     if (c.pat <= 0) {
       this.customers[i] = null; this.lost++; this.combo = 0;
-      this.say('Khách bỏ đi mất rồi!'); this.dirty = true;
+      this.say('Khách bỏ đi mất rồi!'); this.dirty = true; this.fx.push('leave');
     }
   });
 
@@ -71,8 +72,8 @@ GB.Level.prototype.update = function (dt) {
     this.cookers[b.id].forEach(it => {
       if (!it || it.state === 'burnt') return;
       it.t += dt;
-      if (it.state === 'cook' && it.t >= ct) { it.state = 'done'; this.dirty = true; }
-      else if (it.state === 'done' && it.t >= ct + b.burnTime) { it.state = 'burnt'; this.burnt++; this.dirty = true; this.checkRule(); }
+      if (it.state === 'cook' && it.t >= ct) { it.state = 'done'; this.dirty = true; this.fx.push('ding'); }
+      else if (it.state === 'done' && it.t >= ct + b.burnTime) { it.state = 'burnt'; this.burnt++; this.dirty = true; this.fx.push('burn'); this.checkRule(); }
     });
   });
 
@@ -98,7 +99,7 @@ GB.Level.prototype.spawnCustomer = function (slot) {
     face: Math.floor(Math.random() * GB.FACES.length),
     orders: orders, pat: this.cfg.patience, max: this.cfg.patience, mood: 'happy',
   };
-  this.spawned++; this.dirty = true;
+  this.spawned++; this.dirty = true; this.fx.push('arrive');
 };
 
 /* Phạm luật của ca thì thua ngay, vẫn giữ số xu đã kiếm. */
@@ -107,7 +108,7 @@ GB.Level.prototype.checkRule = function () {
   if (this.over) return;
   if (rule.type === 'burnt' && this.burnt > rule.limit) this.failed = 'Để cháy quá ' + rule.limit + ' bánh.';
   if (rule.type === 'trash' && this.trashed > rule.limit) this.failed = 'Bỏ thùng rác quá ' + rule.limit + ' lần.';
-  if (this.failed) { this.over = true; this.stars = 0; GB.Save.addCoins(this.coins); this.dirty = true; }
+  if (this.failed) { this.fx.push('lose'); this.over = true; this.stars = 0; GB.Save.addCoins(this.coins); this.dirty = true; }
 };
 
 GB.Level.prototype.finish = function () {
@@ -116,6 +117,7 @@ GB.Level.prototype.finish = function () {
   if (this.likes >= c.goal) this.stars = 1;
   if (this.likes >= Math.ceil((c.goal + c.customers) / 2)) this.stars = 2;
   if (this.likes >= c.customers) this.stars = 3;
+  this.fx.push(this.stars ? 'win' : 'lose');
   GB.Save.addCoins(this.coins);
   if (this.stars) GB.Save.setStars(this.rIdx, this.lIdx, this.stars);
 };
@@ -143,9 +145,9 @@ GB.Level.prototype.serve = function (key) {
     pay += tip;
     this.likes++;
     this.customers[best] = null;
-    this.say('+' + pay + ' xu, khách rất hài lòng!');
+    this.say('+' + pay + ' xu, khách rất hài lòng!'); this.fx.push('happy');
   } else {
-    this.say('+' + pay + ' xu');
+    this.say('+' + pay + ' xu'); this.fx.push('coin');
   }
   this.coins += pay;
   this.dirty = true;
@@ -166,7 +168,7 @@ GB.Level.prototype.tapDough = function (baseId) {
   const i = slots.indexOf(null);
   if (i < 0) return this.say('Bếp đang đầy!');
   slots[i] = { t: 0, state: 'cook' };
-  this.dirty = true;
+  this.dirty = true; this.fx.push('drop');
 };
 
 GB.Level.prototype.tapCooker = function (baseId, i) {
@@ -185,7 +187,7 @@ GB.Level.prototype.tapCooker = function (baseId, i) {
   if (p < 0) return this.say('Hết đĩa trống!');
   this.plates[p] = { base: baseId, tops: [] };
   this.cookers[baseId][i] = null;
-  this.dirty = true;
+  this.dirty = true; this.fx.push('pop');
 };
 
 GB.Level.prototype.tapTopping = function (id) {
@@ -202,14 +204,14 @@ GB.Level.prototype.tapTopping = function (id) {
   if (target < 0) target = fallback;
   if (target < 0) return this.say('Chưa có bánh nào hợp với ' + top.name.toLowerCase() + '.');
   this.plates[target].tops.push(id);
-  this.dirty = true;
+  this.dirty = true; this.fx.push('pop');
 };
 
 GB.Level.prototype.tapPlate = function (i) {
   const it = this.plates[i];
   if (!it) return;
   if (this.trash) {
-    this.plates[i] = null; this.trash = false; this.dirty = true; this.trashed++;
+    this.plates[i] = null; this.trash = false; this.dirty = true; this.trashed++; this.fx.push('trash');
     this.say('Đã bỏ món.');
     return this.checkRule();
   }
@@ -225,7 +227,7 @@ GB.Level.prototype.tapDrink = function (i) {
 };
 
 GB.Level.prototype.discardBurnt = function (baseId, i) {
-  this.cookers[baseId][i] = null; this.held = null; this.combo = 0; this.trashed++;
+  this.cookers[baseId][i] = null; this.held = null; this.combo = 0; this.trashed++; this.fx.push('trash');
   this.say('Đã bỏ bánh cháy vào thùng rác.'); this.dirty = true;
   this.checkRule();
 };
@@ -262,5 +264,5 @@ GB.Level.prototype.useBooster = function (id) {
     this.say('Chuông thần phục vụ xong! +' + pay + ' xu');
   }
   GB.Save.useBooster(id);
-  this.dirty = true;
+  this.dirty = true; this.fx.push('magic');
 };

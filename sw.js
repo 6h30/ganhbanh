@@ -1,5 +1,5 @@
 /* Tự sinh bởi tools/build_pwa.py. Đừng sửa tay; chạy lại script khi đổi file. */
-const CACHE = 'ganhbanh-b9ed8e41b3';
+const CACHE = 'ganhbanh-49a225e44a';
 const FILES = [
  "assets/banhran/bg.jpg",
  "assets/banhran/dish_ran_duong.png",
@@ -113,10 +113,12 @@ const FILES = [
  "css/style.css",
  "index.html",
  "js/assets.js",
+ "js/audio.js",
  "js/data.js",
  "js/game.js",
  "js/main.js",
  "js/save.js",
+ "js/tutorial.js",
  "js/ui.js",
  "manifest.webmanifest"
 ];

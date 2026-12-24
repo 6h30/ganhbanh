@@ -42,6 +42,7 @@ GB.UI = (function () {
       '<div class="home ' + (bg ? 'hasbg' : '') + '"' + (bg ? ' style="background-image:url(' + bg + ')"' : '') + '>' +
         '<div class="hpill p1">' + ico('star', '★') + '<b>' + S.totalStars() + '</b></div>' +
         '<div class="hpill p2">' + ico('coin', '🪙') + '<b>' + S.coins() + '</b></div>' +
+        '<button class="hset" data-act="settings" aria-label="Âm thanh">' + (S.setting('sound') || S.setting('music') ? '🔊' : '🔇') + '</button>' +
         '<h1 class="htitle">Gánh Bánh</h1>' +
         '<button class="hbtn b1" data-act="map" aria-label="Bản đồ các quán"><span>🗺️</span></button>' +
         '<button class="hbtn b2" data-act="book" aria-label="Sổ bánh"><span>📖</span></button>' +
@@ -171,7 +172,10 @@ GB.UI = (function () {
         '<div class="custs" id="custs"></div>' +
         '<div class="counter" id="counter"></div>' +
         '<div class="msgbar"><span id="msg"></span></div>' +
+        '<div class="tut" id="tut" hidden><div class="tutring" id="tutring"><span>👆</span></div>' +
+          '<div class="tutbox"><span id="tuttext"></span><button data-act="tutskip">Bỏ qua</button></div></div>' +
       '</div>';
+    if (ri === 0 && li === 0 && !S.tutorialDone()) GB.Tutorial.start(level);
     renderDynamic();
   }
 
@@ -285,9 +289,46 @@ GB.UI = (function () {
 
   /* ---------- Bảng phủ: tạm dừng, kết quả ---------- */
 
+  function soundRows() {
+    return '<div class="toggles">' + [['sound', 'Âm thanh'], ['music', 'Nhạc nền']].map(x =>
+      '<button class="toggle ' + (S.setting(x[0]) ? 'on' : '') + '" data-act="toggle" data-a="' + x[0] + '" aria-pressed="' + S.setting(x[0]) + '">' +
+      x[1] + ': <b>' + (S.setting(x[0]) ? 'Bật' : 'Tắt') + '</b></button>').join('') + '</div>';
+  }
+
+  function showSettings() {
+    openOverlay('<div class="panel wide"><button class="x" data-act="close" aria-label="Đóng">✕</button><h2>Âm thanh</h2>' + soundRows() + '</div>');
+  }
+
+  /* Bảng tổng kết sau phần hướng dẫn. */
+  function showTutorialOutro() {
+    openOverlay('<div class="panel wide"><h2>Bạn biết bán bánh rồi đó!</h2>' +
+      '<p class="tips">• Bánh để lâu trên bếp sẽ cháy. Bánh cháy phải bấm vào rồi bỏ thùng rác.<br>' +
+      '• Phục vụ càng nhanh, khách càng vui và cho thêm xu.<br>' +
+      '• Mỗi ca có luật riêng, xem ở sổ ca trước khi mở bán.<br>' +
+      '• Ba nút bên phải là trợ giúp khi quán đông.</p>' +
+      '<button class="btn big" data-act="tutdone">Bán tiếp</button></div>');
+  }
+
+  /* Đặt vòng chỉ dẫn lên ô cần bấm. */
+  function renderTutorial() {
+    const box = $('tut'); if (!box) return;
+    const t = GB.Tutorial.update(level);
+    if (GB.Tutorial.wantsOutro() && !overlay.className) showTutorialOutro();
+    if (!t) { box.hidden = true; return; }
+    box.hidden = false;
+    $('tuttext').textContent = t.text;
+    const el = document.querySelector('.play ' + t.sel), ring = $('tutring');
+    if (!el) { ring.hidden = true; return; }
+    const a = el.getBoundingClientRect(), p = box.parentNode.getBoundingClientRect();
+    ring.hidden = false;
+    ring.className = 'tutring' + (t.wait ? ' wait' : '');
+    ring.style.left = (a.left - p.left) + 'px'; ring.style.top = (a.top - p.top) + 'px';
+    ring.style.width = a.width + 'px'; ring.style.height = a.height + 'px';
+  }
+
   function showPause() {
     level.paused = true;
-    openOverlay('<div class="panel"><h2>Tạm dừng</h2>' +
+    openOverlay('<div class="panel"><h2>Tạm dừng</h2>' + soundRows() +
       '<button class="btn" data-act="resume">Chơi tiếp</button>' +
       '<button class="btn ghost" data-act="retry">Chơi lại</button>' +
       '<button class="btn ghost" data-act="home">Về màn hình chính</button></div>');
@@ -327,6 +368,10 @@ GB.UI = (function () {
     const a = b.dataset.a, n = Number(b.dataset.b);
     switch (b.dataset.act) {
       case 'home': showHome(); break;
+      case 'settings': showSettings(); break;
+      case 'toggle': S.toggleSetting(a); GB.Audio.refresh(); if (level && level.paused && screen === 'play') showPause(); else showSettings(); break;
+      case 'tutskip': GB.Tutorial.end(level); break;
+      case 'tutdone': GB.Tutorial.end(level); closeOverlay(); break;
       case 'map': showMap(); break;
       case 'book': showBook(); break;
       case 'upgrades': showUpgrades(); break;
@@ -350,12 +395,18 @@ GB.UI = (function () {
   }
   // Dùng click cho nút menu, pointerdown cho quầy để phản hồi nhanh và không mất thao tác khi vẽ lại.
   document.addEventListener('pointerdown', e => { if (e.target.closest('.counter')) onTap(e); });
-  document.addEventListener('click', e => { if (!e.target.closest('.counter')) onTap(e); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('.counter')) return;
+    if (e.target.closest('[data-act]')) GB.Audio.play('tap');
+    onTap(e);
+  });
 
   /* Gọi mỗi khung hình từ main.js */
   function frame(dt) {
     if (!level || screen !== 'play') return;
     level.update(dt);
+    renderTutorial();
+    while (level.fx.length) GB.Audio.play(level.fx.shift());
     if (level.dirty) renderDynamic();
     renderFrame();
     if (level.over && !resultShown) showResult();

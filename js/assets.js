@@ -38,6 +38,22 @@ window.GB = window.GB || {};
 
   A['bg.home'] = U + 'home.jpg';
 
+  // ----- Hình tự vẽ bằng tools/gen_art.py cho các quán chưa có hình riêng -----
+  const G = 'assets/gen/';
+  A['ui.trash'] = G + 'trash.png';
+  GB.RESTAURANTS.forEach(r => {
+    if (A['bg.' + r.id]) return;                       // quán đã có hình riêng
+    A['bg.' + r.id] = G + 'bg_' + r.id + '.jpg';
+    A['station.' + r.id + '.cooker'] = G + 'cooker_' + r.id + '.png';
+    A['station.' + r.id + '.plate'] = R + 'plate.png';
+    r.bases.forEach(b => ['raw', 'cooked', 'burnt'].forEach(st => {
+      A['base.' + b.id + '.' + st] = G + b.id + '_' + st + '.png';
+    }));
+    r.toppings.forEach(t => { if (!A['top.' + t.id]) A['top.' + t.id] = G + 'top_' + t.id + '.png'; });
+    A['drink.' + r.drink.id] = G + 'drink_' + r.drink.id + '.png';
+    A['drink.' + r.drink.id + '.empty'] = G + 'drink_' + r.drink.id + '_empty.png';
+  });
+
   GB.ASSETS = A;
 })();
 

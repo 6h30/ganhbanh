@@ -47,7 +47,7 @@ GB.UI = (function () {
         '<button class="hbtn b2" data-act="book" aria-label="Sổ bánh"><span>📖</span></button>' +
         '<button class="hbtn b3" data-act="upgrades" aria-label="Nâng cấp bếp"><span>🥄</span></button>' +
         '<button class="hstart" data-act="intro" data-a="' + n.r + '" data-b="' + n.l + '">' +
-          '<small>' + GB.RESTAURANTS[n.r].name + '</small>Vào ca ' + (n.l + 1) + '</button>' +
+          '<small>' + GB.RESTAURANTS[n.r].name + '</small>Vào ca ' + GB.levelNo(n.r, n.l) + '</button>' +
       '</div>';
   }
 
@@ -69,8 +69,8 @@ GB.UI = (function () {
         for (let li = 0; li < GB.LEVELS_PER_RESTAURANT; li++) {
           const ok = S.levelUnlocked(ri, li);
           html += '<button class="lvl" ' + (ok ? 'data-act="intro" data-a="' + ri + '" data-b="' + li + '"' : 'disabled') +
-            ' aria-label="Ca ' + (li + 1) + '">' +
-            '<b>' + (ok ? li + 1 : '🔒') + '</b><small>' + (ok ? stars(S.stars(ri, li)) : '') + '</small></button>';
+            ' aria-label="Ca ' + GB.levelNo(ri, li) + '">' +
+            '<b>' + (ok ? GB.levelNo(ri, li) : '🔒') + '</b><small>' + (ok ? stars(S.stars(ri, li)) : '') + '</small></button>';
         }
         html += '</div>';
       } else {
@@ -87,10 +87,12 @@ GB.UI = (function () {
   function showIntro(ri, li) {
     pending = { r: ri, l: li };
     const r = GB.RESTAURANTS[ri], cfg = GB.levelConfig(ri, li);
+    const nb = r.bases.find(b => b.id === cfg.newBase);
     openOverlay('<div class="panel book">' +
       '<button class="x" data-act="close" aria-label="Đóng">✕</button>' +
       '<div class="page">' +
-        '<h2 class="badge">Ca ' + (li + 1) + '</h2><p class="shop">' + r.name + '</p>' +
+        '<h2 class="badge">Ca ' + GB.levelNo(ri, li) + '</h2><p class="shop">' + r.name + '</p>' +
+        '<div class="newcake">' + GB.sprite('base.' + nb.id + '.cooked', nb.emoji) + '<span>Bánh mới<b>' + nb.name + '</b></span></div>' +
         '<h3>Mục tiêu</h3>' +
         '<div class="goal">' + ico('customers', '👥', '') + '<b>' + cfg.customers + ' khách</b></div>' +
         '<div class="goal">' + ico('thumb', '👍', '') + '<b>' + cfg.goal + ' lượt thích</b></div>' +
@@ -183,7 +185,9 @@ GB.UI = (function () {
 
   function cookersHTML(L, base, side) {
     const tray = GB.under('station.' + L.r.id + '.cooker');
-    return '<div class="cookers ' + side + '">' + L.cookers[base.id].map((it, i) => {
+    const locked = L.cfg.bases.includes(base.id) ? '' : ' locked';
+    const held = L.held && L.held.base === base.id ? L.held.i : -1;
+    return '<div class="cookers ' + side + locked + '">' + L.cookers[base.id].map((it, i) => {
       let inner = '', cls = 'empty';
       if (it) {
         cls = it.state;
@@ -193,20 +197,21 @@ GB.UI = (function () {
         inner = GB.sprite(keys, emo, 'food') +
           (it.state !== 'burnt' ? '<span class="bar"><i id="ck-' + base.id + '-' + i + '"></i></span>' : '');
       }
-      return '<button class="slot cooker ' + cls + (tray ? ' art' : '') + '" data-act="cooker" data-a="' + base.id + '" data-b="' + i + '">' +
+      return '<button class="slot cooker ' + cls + (tray ? ' art' : '') + (i === held ? ' held' : '') + '" data-act="cooker" data-a="' + base.id + '" data-b="' + i + '">' +
         tray + inner + '</button>';
     }).join('') + '</div>';
   }
 
-  function toppingsHTML(list, side) {
+  function toppingsHTML(L, list, side) {
     return '<div class="tops ' + side + '">' + list.map(t =>
-      '<button class="slot top' + (GB.ASSETS['top.' + t.id] ? ' art' : '') + '" data-act="top" data-a="' + t.id + '">' + GB.sprite('top.' + t.id, t.emoji) +
+      '<button class="slot top' + (GB.ASSETS['top.' + t.id] ? ' art' : '') +
+      (t.on.some(b => L.cfg.bases.includes(b)) ? '' : ' locked') + '" data-act="top" data-a="' + t.id + '">' + GB.sprite('top.' + t.id, t.emoji) +
       '<small>' + t.name + '</small></button>').join('') + '</div>';
   }
 
-  function doughHTML(base, side) {
+  function doughHTML(L, base, side) {
     const art = GB.under('dough.' + base.id);
-    return '<button class="dough ' + side + (art ? ' art' : '') + '" data-act="dough" data-a="' + base.id + '" aria-label="' + base.name + '">' +
+    return '<button class="dough ' + side + (art ? ' art' : '') + (L.cfg.bases.includes(base.id) ? '' : ' locked') + '" data-act="dough" data-a="' + base.id + '" aria-label="' + base.name + '">' +
       (art || '<span class="pile">' + GB.sprite('base.' + base.id + '.raw', base.raw).repeat(3) + '</span><small>' + base.name + '</small>') +
       '</button>';
   }
@@ -217,16 +222,16 @@ GB.UI = (function () {
     const plates = '<div class="plates">' + L.plates.map((it, i) =>
       '<button class="slot plate ' + (it ? 'full' : '') + (plateArt ? ' art' : '') + '" data-act="plate" data-a="' + i + '">' +
       plateArt + (it ? dishHTML(r, GB.dishKey(it.base, it.tops)) : '') + '</button>').join('') +
-      '<button class="slot trash ' + (L.trash ? 'on' : '') + '" data-act="trash" aria-label="Bỏ món">🗑</button></div>';
+      '<button class="slot trash ' + (L.trash ? 'on' : '') + (L.held ? ' want' : '') + '" data-act="trash" aria-label="Thùng rác">' + GB.sprite('ui.trash', '🗑') + '</button></div>';
     const drinks = '<div class="drinks">' + L.drinks.map((d, i) =>
       '<button class="slot drink ' + (d.ready ? 'ready' : '') + '" data-act="drink" data-a="' + i + '">' +
       (d.ready ? GB.sprite('drink.' + r.drink.id, r.drink.emoji)
         : (GB.ASSETS['drink.' + r.drink.id + '.empty'] ? GB.sprite('drink.' + r.drink.id + '.empty', '') : '') +
           '<span class="bar"><i id="dk-' + i + '"></i></span>') +
       '</button>').join('') + '</div>';
-    return cookersHTML(L, r.bases[0], 'left') + toppingsHTML(r.toppings.slice(0, half), 'left') + plates +
-      toppingsHTML(r.toppings.slice(half), 'right') + cookersHTML(L, r.bases[1], 'right') +
-      doughHTML(r.bases[0], 'left') + drinks + doughHTML(r.bases[1], 'right');
+    return cookersHTML(L, r.bases[0], 'left') + toppingsHTML(L, r.toppings.slice(0, half), 'left') + plates +
+      toppingsHTML(L, r.toppings.slice(half), 'right') + cookersHTML(L, r.bases[1], 'right') +
+      doughHTML(L, r.bases[0], 'left') + drinks + doughHTML(L, r.bases[1], 'right');
   }
 
   /* Vẽ lại phần thay đổi cấu trúc (khách, quầy). Chỉ gọi khi level.dirty. */
@@ -282,14 +287,15 @@ GB.UI = (function () {
   function showResult() {
     resultShown = true;
     const L = level, win = L.stars > 0;
-    const hasNext = win && L.lIdx + 1 < GB.LEVELS_PER_RESTAURANT;
-    const lastOfShop = win && !hasNext && L.rIdx + 1 < GB.RESTAURANTS.length;
+    const lastOfShop = L.lIdx + 1 >= GB.LEVELS_PER_RESTAURANT;
+    const nr = lastOfShop ? L.rIdx + 1 : L.rIdx, nl = lastOfShop ? 0 : L.lIdx + 1;
+    const hasNext = win && nr < GB.RESTAURANTS.length;
     openOverlay('<div class="panel"><h2>' + (win ? 'Hết ca, đạt rồi!' : 'Chưa đạt') + '</h2>' +
       '<div class="bigstars">' + stars(L.stars) + '</div>' +
       '<p>👍 ' + L.likes + '/' + L.cfg.goal + ' khách hài lòng<br>🪙 +' + L.coins + ' xu' +
       (L.burnt ? '<br>Bánh cháy: ' + L.burnt : '') + '</p>' +
-      (lastOfShop ? '<p class="unlock">Mở khóa: ' + GB.RESTAURANTS[L.rIdx + 1].name + '</p>' : '') +
-      (hasNext ? '<button class="btn" data-act="intro" data-a="' + L.rIdx + '" data-b="' + (L.lIdx + 1) + '">Ca tiếp</button>' : '') +
+      (hasNext && lastOfShop ? '<p class="unlock">Mở khóa: ' + GB.RESTAURANTS[nr].name + '</p>' : '') +
+      (hasNext ? '<button class="btn" data-act="intro" data-a="' + nr + '" data-b="' + nl + '">Ca tiếp</button>' : '') +
       '<button class="btn ' + (hasNext ? 'ghost' : '') + '" data-act="retry">Chơi lại</button>' +
       '<button class="btn ghost" data-act="home">Về màn hình chính</button></div>');
   }

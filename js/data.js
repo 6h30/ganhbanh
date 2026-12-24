@@ -2,7 +2,7 @@
    Muốn thêm quán mới: thêm một mục vào GB.RESTAURANTS, không cần sửa code khác. */
 window.GB = window.GB || {};
 
-GB.LEVELS_PER_RESTAURANT = 6;
+GB.LEVELS_PER_RESTAURANT = 2;   // ca đầu của quán bán bánh thứ nhất, ca sau mở thêm bánh thứ hai
 GB.CUSTOMER_SLOTS = 3;
 GB.FACES = ['👩', '🧑‍🎓', '👵', '👨‍💼'];
 
@@ -139,16 +139,23 @@ GB.dishName = function (r, key) {
   return tops.length ? base + ' ' + tops.join(', ') : base;
 };
 
+/* Số thứ tự ca tính xuyên suốt các quán: 1, 2, 3... */
+GB.levelNo = function (rIdx, lIdx) { return rIdx * GB.LEVELS_PER_RESTAURANT + lIdx + 1; };
+
 /* Công thức độ khó. Chỉnh ở đây để cân bằng toàn bộ game. */
 GB.levelConfig = function (rIdx, lIdx) {
   const r = GB.RESTAURANTS[rIdx];
-  const customers = 8 + lIdx * 2 + rIdx;
+  const g = GB.levelNo(rIdx, lIdx) - 1;                  // 0, 1, 2... xuyên suốt game
+  const bases = r.bases.slice(0, lIdx + 1).map(b => b.id);   // bánh đã mở ở ca này
+  const customers = 8 + g;
   return {
     customers: customers,
     goal: Math.ceil(customers * 0.7),                    // số khách hài lòng để qua màn
-    patience: Math.max(16, 30 - lIdx * 1.5 - rIdx),      // giây khách chịu chờ
-    spawnEvery: Math.max(2.5, 6 - lIdx * 0.5),           // giây giữa hai khách
-    pool: r.dishes.slice(0, Math.min(r.dishes.length, 2 + lIdx + (lIdx > 1 ? 1 : 0))),
-    maxItems: lIdx >= 2 ? 2 : 1,                         // số món tối đa mỗi khách
+    patience: Math.max(18, 30 - g),                      // giây khách chịu chờ
+    spawnEvery: Math.max(3, 6 - g * 0.3),                // giây giữa hai khách
+    bases: bases,
+    newBase: r.bases[Math.min(lIdx, r.bases.length - 1)].id,
+    pool: r.dishes.filter(k => GB.isDrink(r, k) || bases.includes(GB.parseKey(k).base)),
+    maxItems: g >= 1 ? 2 : 1,                            // số món tối đa mỗi khách
   };
 };

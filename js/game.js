@@ -20,6 +20,7 @@ GB.Level = function (rIdx, lIdx) {
   this.combo = 0; this.comboT = 0;
   this.spawnT = 1;
   this.freezeT = 0; this.burnt = 0;
+  this.held = null;                                       // bánh cháy đang cầm: {base, i}
   this.trash = false; this.paused = false; this.over = false; this.stars = 0;
   this.msg = ''; this.msgT = 0;
   this.dirty = true;
@@ -150,6 +151,7 @@ GB.Level.prototype.wantedKeys = function () {
 /* ---------- Thao tác của người chơi ---------- */
 
 GB.Level.prototype.tapDough = function (baseId) {
+  if (!this.cfg.bases.includes(baseId)) return this.say('Ca sau mới mở bánh này.');
   const slots = this.cookers[baseId];
   const i = slots.indexOf(null);
   if (i < 0) return this.say('Bếp đang đầy!');
@@ -162,8 +164,12 @@ GB.Level.prototype.tapCooker = function (baseId, i) {
   if (!it) return this.tapDough(baseId);
   if (it.state === 'cook') return this.say('Bánh chưa chín.');
   if (it.state === 'burnt') {
-    this.cookers[baseId][i] = null; this.combo = 0;
-    this.say('Bánh cháy, đã bỏ đi.'); this.dirty = true; return;
+    // Bánh cháy không tự biến mất: phải cầm lên rồi bỏ vào thùng rác.
+    if (this.trash) { this.trash = false; return this.discardBurnt(baseId, i); }
+    const same = this.held && this.held.base === baseId && this.held.i === i;
+    this.held = same ? null : { base: baseId, i: i };
+    this.say(same ? '' : 'Bánh cháy rồi! Bấm thùng rác để bỏ.');
+    this.dirty = true; return;
   }
   const p = this.plates.indexOf(null);
   if (p < 0) return this.say('Hết đĩa trống!');
@@ -207,9 +213,15 @@ GB.Level.prototype.tapDrink = function (i) {
   else this.say('Chưa có khách gọi ' + this.r.drink.name.toLowerCase() + '.');
 };
 
+GB.Level.prototype.discardBurnt = function (baseId, i) {
+  this.cookers[baseId][i] = null; this.held = null; this.combo = 0;
+  this.say('Đã bỏ bánh cháy vào thùng rác.'); this.dirty = true;
+};
+
 GB.Level.prototype.toggleTrash = function () {
+  if (this.held) return this.discardBurnt(this.held.base, this.held.i);
   this.trash = !this.trash;
-  this.say(this.trash ? 'Chạm vào đĩa muốn bỏ.' : '');
+  this.say(this.trash ? 'Chạm vào đĩa hoặc bánh cháy muốn bỏ.' : '');
   this.dirty = true;
 };
 

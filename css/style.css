@@ -112,8 +112,16 @@ img.spr { height: 1.25em; width: auto; max-width: 100%; object-fit: contain; }
 .play .plate .spr { font-size: 6.4cqh; }
 .play .plate.art .spr.dish, .play .plate.art .dishwrap { margin-top: -1.5cqh; }
 .play .top .spr { font-size: 8cqh; }
-.trash { position: absolute; left: 50%; bottom: -1cqh; width: 6cqh; height: 6cqh; margin-left: -3cqh; border-radius: 50%; font-size: 3cqh; background: #fff6e0; border: .4cqh solid #e0a52e; z-index: 2; }
-.trash.on { background: #e53935; }
+.trash { position: absolute; left: 50%; top: 50%; width: 9cqh; height: 10cqh; margin: -5cqh 0 0 -4.5cqh; background: none; box-shadow: none; overflow: visible; z-index: 2; }
+.play .trash .spr { font-size: 6cqh; height: 100%; }
+.trash.on .spr { filter: drop-shadow(0 0 .8cqh #ff3b30) drop-shadow(0 0 .4cqh #ff3b30); }
+.trash.want { animation: want .45s ease-in-out infinite alternate; }
+.trash.want .spr { filter: drop-shadow(0 0 1cqh #fff) drop-shadow(0 0 .6cqh #ffd23b); }
+@keyframes want { to { transform: scale(1.2) rotate(-6deg); } }
+.cooker.held .food { transform: translateY(-1.6cqh) scale(1.12); filter: drop-shadow(0 0 .8cqh #ff3b30); }
+.cooker.art.burnt .food { animation: smoke 1s ease-in-out infinite alternate; }
+@keyframes smoke { to { filter: drop-shadow(0 -.6cqh .8cqh rgba(60,60,60,.8)); } }
+.locked { opacity: .3; filter: grayscale(.8); pointer-events: none; }
 
 .drink { background: none; box-shadow: none; overflow: visible; }
 .play .drink .spr { font-size: 11cqh; }
@@ -212,3 +220,8 @@ html, body { overscroll-behavior: none; }
 }
 #rotate { display: none; position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #2f7d57; color: #fff6dc; font-size: 14px; text-align: center; z-index: 5; }
 @media (orientation: portrait) and (max-width: 700px) { #rotate { display: block; } }
+
+.newcake { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px dashed #e0a52e; border-radius: 14px; padding: 6px 16px; }
+.newcake .spr { font-size: 52px; }
+.newcake span { display: flex; flex-direction: column; text-align: left; font-size: 12px; }
+.newcake b { font-size: 18px; color: #a5281f; }

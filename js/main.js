@@ -30,6 +30,8 @@
     for (let i = 0; i < 20; i++) L.update(0.1);
     if (L.customers[1]) L.customers[1].pat = L.customers[1].max * 0.45;
     if (L.customers[2]) L.customers[2].pat = L.customers[2].max * 0.2;
+    L.cookers[b[0].id][2] = { t: 999, state: 'burnt' }; L.burnt++;   // một bánh cháy đang cầm, chờ bỏ thùng rác
+    L.tapCooker(b[0].id, 2);
     if (/[?&]freeze/.test(location.search)) L.paused = true;
   }
   requestAnimationFrame(loop);

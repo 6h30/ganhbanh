@@ -163,7 +163,6 @@ GB.Level.prototype.wantedKeys = function () {
 /* ---------- Thao tác của người chơi ---------- */
 
 GB.Level.prototype.tapDough = function (baseId) {
-  if (!this.cfg.bases.includes(baseId)) return this.say('Ca sau mới mở bánh này.');
   const slots = this.cookers[baseId];
   const i = slots.indexOf(null);
   if (i < 0) return this.say('Bếp đang đầy!');

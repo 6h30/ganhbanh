@@ -12,6 +12,8 @@ GB.Tutorial = (function () {
     L.spawned++; L.dirty = true; L.fx.push('arrive');
   }
 
+  const cookerSel = i => '.cookers.' + (i < 3 ? 'left' : 'right') + ' .cooker:nth-child(' + (i % 3 + 1) + ')';
+
   function cakeStep(L, base) {
     const cookers = L.cookers[base.id];
     const plate = L.plates.findIndex(it => it && it.base === base.id);
@@ -19,12 +21,12 @@ GB.Tutorial = (function () {
     const burnt = cookers.findIndex(it => it && it.state === 'burnt');
     if (burnt >= 0) {
       if (L.held) return { sel: '.trash', text: 'Bấm thùng rác để bỏ bánh cháy.' };
-      return { sel: '.cookers.left .cooker:nth-child(' + (burnt + 1) + ')', text: 'Bánh để lâu quá nên cháy rồi! Bấm vào bánh cháy để cầm lên.' };
+      return { sel: cookerSel(burnt), text: 'Bánh để lâu quá nên cháy rồi! Bấm vào bánh cháy để cầm lên.' };
     }
     const done = cookers.findIndex(it => it && it.state === 'done');
-    if (done >= 0) return { sel: '.cookers.left .cooker:nth-child(' + (done + 1) + ')', text: 'Bánh chín rồi! Bấm vào bánh để gắp ra đĩa.' };
+    if (done >= 0) return { sel: cookerSel(done), text: 'Bánh chín rồi! Bấm vào bánh để gắp ra đĩa.' };
     const cooking = cookers.findIndex(it => it && it.state === 'cook');
-    if (cooking >= 0) return { sel: '.cookers.left .cooker:nth-child(' + (cooking + 1) + ')', text: 'Chờ bánh chín: thanh dưới bánh chạy đầy là được.', wait: true };
+    if (cooking >= 0) return { sel: cookerSel(cooking), text: 'Chờ bánh chín: thanh dưới bánh chạy đầy là được.', wait: true };
     return { sel: '.dough.left', text: 'Khách gọi ' + base.name.toLowerCase() + '. Bấm vào khay bánh sống để thả vào bếp.' };
   }
 

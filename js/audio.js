@@ -3,8 +3,14 @@
 window.GB = window.GB || {};
 
 GB.Audio = (function () {
-  let ctx = null, master = null, musicGain = null, timer = null, step = 0, nextT = 0;
+  let ctx = null, master = null, fxGain = null, musicGain = null, timer = null, step = 0, nextT = 0;
   const S = GB.Save;
+
+  function setVolumes() {
+    if (!ctx) return;
+    fxGain.gain.value = S.setting('soundVol') / 5;
+    musicGain.gain.value = S.setting('musicVol') / 5 * 0.6;
+  }
 
   function ensure() {
     if (ctx) return true;
@@ -12,7 +18,9 @@ GB.Audio = (function () {
     if (!AC) return false;
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
-    musicGain = ctx.createGain(); musicGain.gain.value = 0.5; musicGain.connect(master);
+    fxGain = ctx.createGain(); fxGain.connect(master);
+    musicGain = ctx.createGain(); musicGain.connect(master);
+    setVolumes();
     return true;
   }
 
@@ -25,7 +33,7 @@ GB.Audio = (function () {
     g.gain.setValueAtTime(0.0001, at);
     g.gain.exponentialRampToValueAtTime(v || 0.2, at + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, at + d);
-    o.connect(g); g.connect(out || master);
+    o.connect(g); g.connect(out || fxGain);
     o.start(at); o.stop(at + d + 0.05);
   }
 
@@ -35,7 +43,7 @@ GB.Audio = (function () {
     for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = buf; fl.type = kind; fl.frequency.value = freq; g.gain.value = v;
-    src.connect(fl); fl.connect(g); g.connect(master);
+    src.connect(fl); fl.connect(g); g.connect(fxGain);
     src.start(ctx.currentTime + (t || 0));
   }
 
@@ -57,6 +65,9 @@ GB.Audio = (function () {
     lose:   () => seq([392, 311, 262, 196], 0.2, 'triangle', 0.18),
   };
 
+  /* Rung (điện thoại hỗ trợ mới có): số mili giây cho từng sự kiện. */
+  const VIB = { ding: 30, burn: [60, 40, 60], happy: 25, leave: 80, trash: 40, lose: [100, 60, 100], win: [40, 40, 40] };
+
   /* Nhạc nền: giai điệu ngũ cung lặp lại, 32 nhịp. 0 = nghỉ. */
   const N = { C4: 262, D4: 294, E4: 330, G4: 392, A4: 440, C5: 523, D5: 587, E5: 659, G5: 784 };
   const MELODY = [N.E5, 0, N.D5, N.C5, N.A4, 0, N.G4, 0, N.A4, N.C5, N.D5, 0, N.E5, 0, N.D5, 0,
@@ -76,7 +87,8 @@ GB.Audio = (function () {
   }
 
   function syncMusic() {
-    const want = ctx && S.setting('music');
+    setVolumes();
+    const want = ctx && S.setting('musicVol') > 0;
     if (want && !timer) { nextT = ctx.currentTime + 0.1; timer = setInterval(schedule, 100); }
     if (!want && timer) { clearInterval(timer); timer = null; }
   }
@@ -94,7 +106,10 @@ GB.Audio = (function () {
   });
 
   return {
-    play(name) { if (ctx && ctx.state === 'running' && S.setting('sound') && FX[name]) FX[name](); },
+    play(name) {
+      if (S.setting('vibrate') && navigator.vibrate && VIB[name]) navigator.vibrate(VIB[name]);
+      if (ctx && ctx.state === 'running' && S.setting('soundVol') > 0 && FX[name]) FX[name]();
+    },
     refresh: syncMusic,
     names: Object.keys(FX),
   };

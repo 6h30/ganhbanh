@@ -2,12 +2,13 @@
 window.GB = window.GB || {};
 
 GB.Save = (function () {
-  const KEY = 'ganhbanh.save.v1';
+  const KEY = 'ganhbanh.save.v2';   // v2: mỗi loại bánh một cửa hàng, 10 ca
   const fresh = () => ({
     coins: 0, stars: {},
     boosters: { love: 3, candy: 3, bell: 3 },
     upgrades: { speed: 0, plates: 0, patience: 0 },
-    settings: { sound: true, music: true },
+    settings: { soundVol: 4, musicVol: 3, vibrate: true },   // âm lượng 0..5
+    profile: { name: 'Chủ quán', avatar: 0 },
     tutorialDone: false,
   });
   let data = fresh();
@@ -20,6 +21,7 @@ GB.Save = (function () {
       Object.assign(data.boosters, raw.boosters);
       Object.assign(data.upgrades, raw.upgrades);
       Object.assign(data.settings, raw.settings);
+      Object.assign(data.profile, raw.profile);
       data.tutorialDone = !!raw.tutorialDone || Object.keys(data.stars).length > 0;   // người chơi cũ không cần học lại
     }
   } catch (e) { /* không đọc được thì chơi với dữ liệu trống */ }
@@ -75,8 +77,14 @@ GB.Save = (function () {
       data.upgrades[k]++; write(); return true;
     },
 
-    setting: k => !!data.settings[k],
+    setting: k => data.settings[k],
     toggleSetting(k) { data.settings[k] = !data.settings[k]; write(); },
+    stepSetting(k, d) { data.settings[k] = Math.max(0, Math.min(5, data.settings[k] + d)); write(); },
+    profile: () => data.profile,
+    setProfile(k, v) { data.profile[k] = v; write(); },
+    shopStars(r) { let n = 0; for (let l = 0; l < GB.LEVELS_PER_RESTAURANT; l++) n += this.stars(r, l); return n; },
+    shopCleared(r) { let n = 0; for (let l = 0; l < GB.LEVELS_PER_RESTAURANT; l++) if (this.stars(r, l)) n++; return n; },
+    resetTutorial() { data.tutorialDone = false; write(); },
     tutorialDone: () => data.tutorialDone,
     setTutorialDone() { data.tutorialDone = true; write(); },
 

@@ -2,7 +2,7 @@
    Muốn thêm quán mới: thêm một mục vào GB.RESTAURANTS, không cần sửa code khác. */
 window.GB = window.GB || {};
 
-GB.LEVELS_PER_RESTAURANT = 2;   // ca đầu của quán bán bánh thứ nhất, ca sau mở thêm bánh thứ hai
+GB.LEVELS_PER_RESTAURANT = 10;  // số ca mỗi cửa hàng (10 ca x 3 sao = 30 sao); qua đủ mới mở cửa hàng kế
 GB.CUSTOMER_SLOTS = 3;
 GB.FACES = ['👩', '🧑‍🎓', '👵', '👨‍💼'];
 
@@ -20,92 +20,133 @@ GB.UPGRADES = [
   { id: 'patience', name: 'Quán dễ chịu',  desc: 'Khách chờ lâu hơn 10% mỗi cấp',   costs: [300, 600, 1200] },
 ];
 
-/* Mỗi quán:
-   bases    – bánh cần nấu. Quán có đúng 2 loại: loại đầu nằm bên trái quầy, loại sau bên phải.
-              cookTime: giây để chín, burnTime: giây từ lúc chín đến lúc cháy, slots: số bếp.
-   toppings – thêm lên bánh đã ra đĩa. on: áp dụng cho những bánh nào.
+/* Mỗi cửa hàng bán MỘT loại bánh:
+   set      – bộ hình dùng chung (nền quán, bếp): hai cửa hàng liền nhau dùng chung một bộ.
+   bases    – đúng một loại bánh. cookTime: giây để chín, burnTime: giây từ lúc chín đến lúc cháy,
+              slots: số bếp (3 bên trái quầy, 3 bên phải).
+   toppings – hai loại, thêm lên bánh đã ra đĩa.
    drink    – đồ uống tự pha, chạm để phục vụ.
-   dishes   – các món khách có thể gọi, xếp từ dễ đến khó (màn sau mở dần).
+   dishes   – các món khách có thể gọi, xếp theo thứ tự mở dần qua các ca.
               Món = "<bánh>" hoặc "<bánh>+<topping>+<topping>" (topping xếp theo ABC) hoặc "<đồ uống>". */
 GB.RESTAURANTS = [
   {
-    id: 'banhran', name: 'Gánh Bánh Rán', emoji: '🍩',
+    id: 'ran', name: 'Gánh Bánh Rán', emoji: '🍩', set: 'banhran',
     theme: { wall: '#ffe2b8', counter: '#2bb5a8' },
-    bases: [
-      { id: 'ran',  name: 'Bánh rán',  emoji: '🍩', raw: '⚪', cookTime: 4, burnTime: 7, price: 20, slots: 3 },
-      { id: 'tieu', name: 'Bánh tiêu', emoji: '🥯', raw: '🫓', cookTime: 5, burnTime: 7, price: 22, slots: 3 },
-    ],
+    bases: [{ id: 'ran',  name: 'Bánh rán',  emoji: '🍩', raw: '⚪', cookTime: 4, burnTime: 7, price: 20, slots: 6 }],
     toppings: [
-      { id: 'me',      name: 'Mè',             emoji: '🌾', on: ['tieu'], price: 8 },
-      { id: 'mat',     name: 'Mật ong',        emoji: '🍯', on: ['ran'],  price: 8 },
+      { id: 'mat', name: 'Mật ong', emoji: '🍯', on: ['ran'], price: 8 },
+      { id: 'dauxanh', name: 'Đậu xanh', emoji: '🟡', on: ['ran'], price: 8 },
+    ],
+    drink: { id: 'caphe', name: 'Cà phê sữa đá', emoji: '🧋', brewTime: 5, price: 15, slots: 3 },
+    dishes: ['ran', 'caphe', 'ran+mat', 'ran+dauxanh', 'ran+dauxanh+mat'],
+    plates: 4,
+  },
+  {
+    id: 'tieu', name: 'Tiệm Bánh Tiêu', emoji: '🥯', set: 'banhran',
+    theme: { wall: '#ffe2b8', counter: '#2a9d8f' },
+    bases: [{ id: 'tieu', name: 'Bánh tiêu', emoji: '🥯', raw: '🫓', cookTime: 5, burnTime: 7, price: 22, slots: 6 }],
+    toppings: [
+      { id: 'me', name: 'Mè', emoji: '🌾', on: ['tieu'], price: 8 },
       { id: 'thotnot', name: 'Đường thốt nốt', emoji: '🍫', on: ['tieu'], price: 10 },
     ],
     drink: { id: 'caphe', name: 'Cà phê sữa đá', emoji: '🧋', brewTime: 5, price: 15, slots: 3 },
-    dishes: ['ran', 'caphe', 'ran+mat', 'tieu', 'tieu+me', 'tieu+thotnot'],
+    dishes: ['tieu', 'caphe', 'tieu+me', 'tieu+thotnot', 'tieu+me+thotnot'],
     plates: 4,
   },
   {
-    id: 'banhxeo', name: 'Quán Bánh Xèo', emoji: '🥞',
+    id: 'xeo', name: 'Quán Bánh Xèo', emoji: '🥞', set: 'banhxeo',
     theme: { wall: '#ffd9a0', counter: '#e07a3f' },
-    bases: [
-      { id: 'xeo',  name: 'Bánh xèo',  emoji: '🥞', raw: '🥣', cookTime: 5, burnTime: 6, price: 30, slots: 3 },
-      { id: 'khot', name: 'Bánh khọt', emoji: '🧆', raw: '🥄', cookTime: 4, burnTime: 6, price: 26, slots: 3 },
-    ],
+    bases: [{ id: 'xeo',  name: 'Bánh xèo',  emoji: '🥞', raw: '🥣', cookTime: 5, burnTime: 6, price: 30, slots: 6 }],
     toppings: [
-      { id: 'tom',    name: 'Tôm',     emoji: '🍤', on: ['xeo', 'khot'], price: 12 },
-      { id: 'rau',    name: 'Rau sống', emoji: '🥬', on: ['xeo'],        price: 6 },
-      { id: 'mohanh', name: 'Mỡ hành', emoji: '🌿', on: ['khot'],        price: 6 },
+      { id: 'tom', name: 'Tôm', emoji: '🍤', on: ['xeo'], price: 12 },
+      { id: 'rau', name: 'Rau sống', emoji: '🥬', on: ['xeo'], price: 6 },
     ],
     drink: { id: 'trada', name: 'Trà đá', emoji: '🍵', brewTime: 4, price: 10, slots: 3 },
-    dishes: ['xeo', 'trada', 'xeo+tom', 'khot', 'khot+mohanh', 'xeo+rau', 'khot+tom', 'xeo+rau+tom'],
+    dishes: ['xeo', 'trada', 'xeo+tom', 'xeo+rau', 'xeo+rau+tom'],
     plates: 4,
   },
   {
-    id: 'banhbao', name: 'Tiệm Bánh Bao', emoji: '🥟',
-    theme: { wall: '#e8f1ff', counter: '#5b8def' },
-    bases: [
-      { id: 'bao', name: 'Bánh bao', emoji: '🥟', raw: '⚪', cookTime: 6, burnTime: 6, price: 28, slots: 3 },
-      { id: 'gio', name: 'Bánh giò', emoji: '🍙', raw: '🍃', cookTime: 7, burnTime: 6, price: 32, slots: 3 },
-    ],
+    id: 'khot', name: 'Lò Bánh Khọt', emoji: '🧆', set: 'banhxeo',
+    theme: { wall: '#ffd9a0', counter: '#c8663a' },
+    bases: [{ id: 'khot', name: 'Bánh khọt', emoji: '🧆', raw: '🥄', cookTime: 4, burnTime: 6, price: 26, slots: 6 }],
     toppings: [
-      { id: 'trungmuoi', name: 'Trứng muối', emoji: '🥚', on: ['bao'],        price: 12 },
-      { id: 'tuongot',   name: 'Tương ớt',   emoji: '🌶️', on: ['bao', 'gio'], price: 5 },
-      { id: 'cha',       name: 'Chả lụa',    emoji: '🍥', on: ['gio'],        price: 12 },
+      { id: 'tom', name: 'Tôm', emoji: '🍤', on: ['khot'], price: 12 },
+      { id: 'mohanh', name: 'Mỡ hành', emoji: '🌿', on: ['khot'], price: 6 },
+    ],
+    drink: { id: 'trada', name: 'Trà đá', emoji: '🍵', brewTime: 4, price: 10, slots: 3 },
+    dishes: ['khot', 'trada', 'khot+tom', 'khot+mohanh', 'khot+mohanh+tom'],
+    plates: 4,
+  },
+  {
+    id: 'bao', name: 'Tiệm Bánh Bao', emoji: '🥟', set: 'banhbao',
+    theme: { wall: '#e8f1ff', counter: '#5b8def' },
+    bases: [{ id: 'bao', name: 'Bánh bao', emoji: '🥟', raw: '⚪', cookTime: 6, burnTime: 6, price: 28, slots: 6 }],
+    toppings: [
+      { id: 'trungmuoi', name: 'Trứng muối', emoji: '🥚', on: ['bao'], price: 12 },
+      { id: 'tuongot', name: 'Tương ớt', emoji: '🌶️', on: ['bao'], price: 5 },
     ],
     drink: { id: 'suadau', name: 'Sữa đậu nành', emoji: '🥛', brewTime: 4, price: 12, slots: 3 },
-    dishes: ['bao', 'suadau', 'bao+trungmuoi', 'gio', 'gio+cha', 'bao+tuongot', 'gio+tuongot', 'gio+cha+tuongot'],
+    dishes: ['bao', 'suadau', 'bao+trungmuoi', 'bao+tuongot', 'bao+trungmuoi+tuongot'],
     plates: 4,
   },
   {
-    id: 'trungthu', name: 'Tiệm Bánh Trung Thu', emoji: '🥮',
-    theme: { wall: '#2a2f5b', counter: '#b5482f' },
-    bases: [
-      { id: 'nuong', name: 'Bánh nướng', emoji: '🥮', raw: '🟡', cookTime: 7, burnTime: 5, price: 45, slots: 3 },
-      { id: 'deo',   name: 'Bánh dẻo',   emoji: '🍡', raw: '⚪', cookTime: 3, burnTime: 8, price: 40, slots: 3 },
-    ],
+    id: 'gio', name: 'Hàng Bánh Giò', emoji: '🍙', set: 'banhbao',
+    theme: { wall: '#e8f1ff', counter: '#4a78d0' },
+    bases: [{ id: 'gio', name: 'Bánh giò', emoji: '🍙', raw: '🍃', cookTime: 7, burnTime: 6, price: 32, slots: 6 }],
     toppings: [
-      { id: 'trungmuoi', name: 'Trứng muối', emoji: '🥚', on: ['nuong'],        price: 14 },
-      { id: 'hatsen',    name: 'Hạt sen',    emoji: '🪷', on: ['nuong', 'deo'], price: 10 },
-      { id: 'me',        name: 'Mè',         emoji: '🌾', on: ['deo'],          price: 8 },
+      { id: 'cha', name: 'Chả lụa', emoji: '🍥', on: ['gio'], price: 12 },
+      { id: 'tuongot', name: 'Tương ớt', emoji: '🌶️', on: ['gio'], price: 5 },
+    ],
+    drink: { id: 'suadau', name: 'Sữa đậu nành', emoji: '🥛', brewTime: 4, price: 12, slots: 3 },
+    dishes: ['gio', 'suadau', 'gio+cha', 'gio+tuongot', 'gio+cha+tuongot'],
+    plates: 4,
+  },
+  {
+    id: 'nuong', name: 'Lò Bánh Nướng', emoji: '🥮', set: 'trungthu',
+    theme: { wall: '#2a2f5b', counter: '#b5482f' },
+    bases: [{ id: 'nuong', name: 'Bánh nướng', emoji: '🥮', raw: '🟡', cookTime: 7, burnTime: 5, price: 45, slots: 6 }],
+    toppings: [
+      { id: 'trungmuoi', name: 'Trứng muối', emoji: '🥚', on: ['nuong'], price: 14 },
+      { id: 'hatsen', name: 'Hạt sen', emoji: '🪷', on: ['nuong'], price: 10 },
     ],
     drink: { id: 'trasen', name: 'Trà sen', emoji: '🍵', brewTime: 5, price: 18, slots: 3 },
-    dishes: ['nuong', 'trasen', 'nuong+trungmuoi', 'deo', 'deo+me', 'nuong+hatsen', 'deo+hatsen', 'nuong+hatsen+trungmuoi'],
+    dishes: ['nuong', 'trasen', 'nuong+trungmuoi', 'nuong+hatsen', 'nuong+hatsen+trungmuoi'],
     plates: 4,
   },
   {
-    id: 'banhtet', name: 'Bếp Bánh Tết', emoji: '🎋',
-    theme: { wall: '#ffe0e0', counter: '#2f8f4e' },
-    bases: [
-      { id: 'chung', name: 'Bánh chưng', emoji: '🟩', raw: '🍃', cookTime: 9, burnTime: 5, price: 60, slots: 3 },
-      { id: 'tet',   name: 'Bánh tét',   emoji: '🥒', raw: '🍃', cookTime: 8, burnTime: 5, price: 55, slots: 3 },
-    ],
+    id: 'deo', name: 'Tiệm Bánh Dẻo', emoji: '🍡', set: 'trungthu',
+    theme: { wall: '#2a2f5b', counter: '#9c3f2a' },
+    bases: [{ id: 'deo',   name: 'Bánh dẻo',   emoji: '🍡', raw: '⚪', cookTime: 3, burnTime: 8, price: 40, slots: 6 }],
     toppings: [
-      { id: 'duahanh', name: 'Dưa hành', emoji: '🧅', on: ['chung'],        price: 8 },
-      { id: 'cha',     name: 'Chả lụa',  emoji: '🍥', on: ['chung', 'tet'], price: 14 },
-      { id: 'kieu',    name: 'Củ kiệu',  emoji: '🧄', on: ['tet'],          price: 8 },
+      { id: 'hatsen', name: 'Hạt sen', emoji: '🪷', on: ['deo'], price: 10 },
+      { id: 'me', name: 'Mè', emoji: '🌾', on: ['deo'], price: 8 },
+    ],
+    drink: { id: 'trasen', name: 'Trà sen', emoji: '🍵', brewTime: 5, price: 18, slots: 3 },
+    dishes: ['deo', 'trasen', 'deo+hatsen', 'deo+me', 'deo+hatsen+me'],
+    plates: 4,
+  },
+  {
+    id: 'chung', name: 'Bếp Bánh Chưng', emoji: '🟩', set: 'banhtet',
+    theme: { wall: '#ffe0e0', counter: '#2f8f4e' },
+    bases: [{ id: 'chung', name: 'Bánh chưng', emoji: '🟩', raw: '🍃', cookTime: 9, burnTime: 5, price: 60, slots: 6 }],
+    toppings: [
+      { id: 'duahanh', name: 'Dưa hành', emoji: '🧅', on: ['chung'], price: 8 },
+      { id: 'cha', name: 'Chả lụa', emoji: '🍥', on: ['chung'], price: 14 },
     ],
     drink: { id: 'traman', name: 'Trà mạn', emoji: '🍵', brewTime: 4, price: 15, slots: 3 },
-    dishes: ['chung', 'traman', 'chung+duahanh', 'tet', 'tet+kieu', 'chung+cha', 'tet+cha', 'chung+cha+duahanh'],
+    dishes: ['chung', 'traman', 'chung+duahanh', 'chung+cha', 'chung+cha+duahanh'],
+    plates: 4,
+  },
+  {
+    id: 'tet', name: 'Bếp Bánh Tét', emoji: '🥒', set: 'banhtet',
+    theme: { wall: '#ffe0e0', counter: '#27784a' },
+    bases: [{ id: 'tet',   name: 'Bánh tét',   emoji: '🥒', raw: '🍃', cookTime: 8, burnTime: 5, price: 55, slots: 6 }],
+    toppings: [
+      { id: 'cha', name: 'Chả lụa', emoji: '🍥', on: ['tet'], price: 14 },
+      { id: 'kieu', name: 'Củ kiệu', emoji: '🧄', on: ['tet'], price: 8 },
+    ],
+    drink: { id: 'traman', name: 'Trà mạn', emoji: '🍵', brewTime: 4, price: 15, slots: 3 },
+    dishes: ['tet', 'traman', 'tet+cha', 'tet+kieu', 'tet+cha+kieu'],
     plates: 4,
   },
 ];
@@ -139,8 +180,8 @@ GB.dishName = function (r, key) {
   return tops.length ? base + ' ' + tops.join(', ') : base;
 };
 
-/* Số thứ tự ca tính xuyên suốt các quán: 1, 2, 3... */
-GB.levelNo = function (rIdx, lIdx) { return rIdx * GB.LEVELS_PER_RESTAURANT + lIdx + 1; };
+/* Số thứ tự ca trong cửa hàng: 1..10 */
+GB.levelNo = function (rIdx, lIdx) { return lIdx + 1; };
 
 /* Luật riêng của từng ca, lần lượt xoay vòng:
    likes – chiều lòng khách: cần nhiều lượt thích hơn bình thường.
@@ -154,21 +195,24 @@ GB.RULES = {
 };
 
 /* Công thức độ khó. Chỉnh ở đây để cân bằng toàn bộ game. */
+GB.UNLOCKS = [1, 2, 3, 3, 4, 4, 5, 5, 5, 5];   // số món trong dishes được bán ở từng ca
+
 GB.levelConfig = function (rIdx, lIdx) {
   const r = GB.RESTAURANTS[rIdx];
-  const g = GB.levelNo(rIdx, lIdx) - 1;                  // 0, 1, 2... xuyên suốt game
-  const bases = r.bases.slice(0, lIdx + 1).map(b => b.id);   // bánh đã mở ở ca này
-  const customers = 8 + g;
-  const type = GB.RULE_ORDER[g % GB.RULE_ORDER.length];
+  const pool = r.dishes.slice(0, GB.UNLOCKS[lIdx]);
+  const prev = lIdx > 0 ? GB.UNLOCKS[lIdx - 1] : 0;
+  const customers = 6 + lIdx + Math.floor(rIdx / 2);
+  // Ca 1 là ca làm quen; từ ca 2 các luật xoay vòng.
+  const type = lIdx === 0 ? 'likes' : GB.RULE_ORDER[lIdx % GB.RULE_ORDER.length];
+  const hard = type === 'likes' && lIdx > 0;
   return {
     customers: customers,
-    goal: Math.ceil(customers * (type === 'likes' ? 0.85 : 0.7)),   // số khách hài lòng để qua màn
-    rule: { type: type, limit: type === 'likes' ? 0 : Math.max(1, 3 - Math.floor(g / 4)) },
-    patience: Math.max(18, 30 - g),                      // giây khách chịu chờ
-    spawnEvery: Math.max(3, 6 - g * 0.3),                // giây giữa hai khách
-    bases: bases,
-    newBase: r.bases[Math.min(lIdx, r.bases.length - 1)].id,
-    pool: r.dishes.filter(k => GB.isDrink(r, k) || bases.includes(GB.parseKey(k).base)),
-    maxItems: g >= 1 ? 2 : 1,                            // số món tối đa mỗi khách
+    goal: Math.ceil(customers * (hard ? 0.85 : 0.7)),    // số khách hài lòng để qua màn
+    rule: { type: type, limit: type === 'likes' ? 0 : (lIdx < 4 ? 3 : lIdx < 7 ? 2 : 1) },
+    patience: Math.max(16, 30 - lIdx - rIdx * 0.5),      // giây khách chịu chờ
+    spawnEvery: Math.max(2.8, 6 - lIdx * 0.3 - rIdx * 0.1),   // giây giữa hai khách
+    pool: pool,
+    newDishes: r.dishes.slice(prev, GB.UNLOCKS[lIdx]),   // món mới mở ở ca này
+    maxItems: lIdx >= 3 ? 2 : 1,                         // số món tối đa mỗi khách
   };
 };

@@ -7,9 +7,6 @@ window.GB = window.GB || {};
   const R = 'assets/banhran/', U = 'assets/ui/', C = 'assets/customers/';
 
   // ----- Quán 1: Gánh Bánh Rán -----
-  A['bg.banhran'] = R + 'bg.jpg';
-  A['station.banhran.cooker'] = R + 'fry_tray.png';
-  A['station.banhran.plate'] = R + 'plate.png';
   ['ran', 'tieu'].forEach(b => {
     A['dough.' + b] = R + 'dough_' + b + '.png';
     A['base.' + b + '.raw'] = R + b + '_raw.png';
@@ -38,14 +35,17 @@ window.GB = window.GB || {};
 
   A['bg.home'] = U + 'home.jpg';
 
-  // ----- Hình tự vẽ bằng tools/gen_art.py cho các quán chưa có hình riêng -----
+  A['top.dauxanh'] = R + 'jar_dauxanh.png';
+
+  // ----- Hình tự vẽ bằng tools/gen_art.py cho các cửa hàng chưa có hình riêng -----
   const G = 'assets/gen/';
   A['ui.trash'] = G + 'trash.png';
   GB.RESTAURANTS.forEach(r => {
-    if (A['bg.' + r.id]) return;                       // quán đã có hình riêng
-    A['bg.' + r.id] = G + 'bg_' + r.id + '.jpg';
-    A['station.' + r.id + '.cooker'] = G + 'cooker_' + r.id + '.png';
+    const own = r.set === 'banhran';                    // bộ hình vẽ tay của quán đầu
+    A['bg.' + r.id] = own ? R + 'bg.jpg' : G + 'bg_' + r.set + '.jpg';
+    A['station.' + r.id + '.cooker'] = own ? R + 'fry_tray.png' : G + 'cooker_' + r.set + '.png';
     A['station.' + r.id + '.plate'] = R + 'plate.png';
+    if (own) return;
     r.bases.forEach(b => ['raw', 'cooked', 'burnt'].forEach(st => {
       A['base.' + b.id + '.' + st] = G + b.id + '_' + st + '.png';
     }));

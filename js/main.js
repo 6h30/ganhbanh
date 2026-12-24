@@ -15,23 +15,25 @@
   if (show === 'intro') GB.UI.showIntro(0, 0);
   if (show === 'upgrades') GB.UI.showUpgrades();
   if (show === 'book') GB.UI.showBook();
+  if (show === 'settings') GB.UI.showSettings();
+  if (show === 'shop') GB.UI.showShop(0);
 
   // Mở index.html?demo=0-2 để vào thẳng một màn đang chơi dở (dùng khi kiểm tra giao diện).
   const m = /[?&]demo=(\d+)-(\d+)/.exec(location.search);
   if (m) {
     GB.UI.startLevel(Number(m[1]), Number(m[2]));
-    const L = GB.UI.current(), b = L.r.bases;
+    const L = GB.UI.current(), b = L.r.bases[0].id;
     for (let i = 0; i < 3; i++) { L.spawnT = 0; L.update(0.05); }
-    L.tapDough(b[0].id); L.tapDough(b[0].id); L.tapDough(b[1].id);
+    for (let i = 0; i < 4; i++) L.tapDough(b);
     for (let i = 0; i < 60; i++) L.update(0.1);
-    L.tapCooker(b[0].id, 0); L.tapCooker(b[1].id, 0);
+    L.tapCooker(b, 0); L.tapCooker(b, 3);
     L.tapTopping(L.r.toppings[0].id);
-    L.tapDough(b[1].id);
+    L.tapDough(b);
     for (let i = 0; i < 20; i++) L.update(0.1);
     if (L.customers[1]) L.customers[1].pat = L.customers[1].max * 0.45;
     if (L.customers[2]) L.customers[2].pat = L.customers[2].max * 0.2;
-    L.cookers[b[0].id][2] = { t: 999, state: 'burnt' }; L.burnt++;   // một bánh cháy đang cầm, chờ bỏ thùng rác
-    L.tapCooker(b[0].id, 2);
+    L.cookers[b][2] = { t: 999, state: 'burnt' }; L.burnt++;   // một bánh cháy đang cầm, chờ bỏ thùng rác
+    L.tapCooker(b, 2);
     if (/[?&]freeze/.test(location.search)) L.paused = true;
   }
   requestAnimationFrame(loop);

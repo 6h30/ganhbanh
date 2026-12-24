@@ -6,8 +6,8 @@ GB.Save = (function () {
   const fresh = () => ({
     coins: 0, stars: {},
     boosters: { love: 3, candy: 3, bell: 3 },
-    upgrades: { speed: 0, plates: 0, patience: 0 },
-    settings: { soundVol: 4, musicVol: 3, vibrate: true },   // âm lượng 0..5
+    equip: {},                                              // 'cửa hàng.dụng cụ' -> cấp 0..2
+    settings: { soundVol: 4, musicVol: 3, vibrate: true, lang: 'vi' },   // âm lượng 0..5
     profile: { name: 'Chủ quán', avatar: 0 },
     tutorialDone: false,
   });
@@ -19,7 +19,7 @@ GB.Save = (function () {
       data.coins = raw.coins || 0;
       data.stars = raw.stars || {};
       Object.assign(data.boosters, raw.boosters);
-      Object.assign(data.upgrades, raw.upgrades);
+      Object.assign(data.equip, raw.equip);
       Object.assign(data.settings, raw.settings);
       Object.assign(data.profile, raw.profile);
       data.tutorialDone = !!raw.tutorialDone || Object.keys(data.stars).length > 0;   // người chơi cũ không cần học lại
@@ -66,18 +66,15 @@ GB.Save = (function () {
       data.boosters[k]++; write(); return true;
     },
 
-    upgrades: () => data.upgrades,
-    upgradeCost(k) {
-      const u = GB.UPGRADES.find(x => x.id === k);
-      return data.upgrades[k] < u.costs.length ? u.costs[data.upgrades[k]] : null;   // null = đã tối đa
-    },
-    buyUpgrade(k) {
-      const cost = this.upgradeCost(k);
-      if (cost === null || !this.spend(cost)) return false;
-      data.upgrades[k]++; write(); return true;
+    equip: (shopId, item) => data.equip[shopId + '.' + item] || 0,
+    buyEquip(rIdx, item) {
+      const it = GB.equipment(rIdx).find(x => x.id === item);
+      if (!it || it.cost === null || !this.spend(it.cost)) return false;
+      data.equip[GB.RESTAURANTS[rIdx].id + '.' + item] = it.lv + 1; write(); return true;
     },
 
     setting: k => data.settings[k],
+    setSetting(k, v) { data.settings[k] = v; write(); },
     toggleSetting(k) { data.settings[k] = !data.settings[k]; write(); },
     stepSetting(k, d) { data.settings[k] = Math.max(0, Math.min(5, data.settings[k] + d)); write(); },
     profile: () => data.profile,

@@ -300,3 +300,30 @@ html, body { overscroll-behavior: none; }
 .gbtn.red { background: #d9534f; box-shadow: 0 4px 0 #a33; grid-column: 1 / -1; }
 .panel:not(.settings) .vrow { align-self: stretch; }
 @media (max-width: 600px) { .panel.settings { flex-direction: column; overflow-y: auto; } .sleft { width: 100%; } }
+
+/* ---------- Nâng cấp dụng cụ ---------- */
+.panel.upg { max-width: 860px; width: 100%; background: #eef0ff; padding: 0 0 16px; overflow-y: auto; }
+.uhead { display: flex; align-items: center; gap: 14px; background: #2f3f8f; color: #fff; padding: 12px 18px; border-radius: 16px 16px 0 0; flex-wrap: wrap; }
+.uhead h2 { color: #fff; margin: 0; font-size: 22px; }
+.ucoins { background: #ffe2b0; color: #7a3b12; border-radius: 20px; padding: 4px 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.ucoins .spr { font-size: 20px; }
+.ushop { margin-left: auto; display: flex; align-items: center; gap: 6px; margin-right: 34px; }
+.ushop button { width: 44px; height: 44px; border-radius: 50%; background: #5a6fd0; color: #fff; font-size: 24px; }
+.ushop button:disabled { opacity: .35; cursor: default; }
+.ugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 14px 16px 0; }
+.ucard { background: #fff; border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 3px 0 #cfd3f0; }
+.ucard > .spr { font-size: 56px; height: 72px; }
+.ustars { color: #f5a623; font-size: 18px; letter-spacing: 2px; }
+.ustars i { color: #d5d8ea; font-style: normal; }
+.uname { font-size: 14px; color: #2f3f8f; min-height: 2.4em; display: flex; align-items: center; text-align: center; }
+.ustat { background: #e4e6fa; border-radius: 12px; padding: 3px 10px; font-size: 13px; align-self: stretch; color: #3a3f6b; }
+.ustat b { color: #1f8f2e; }
+.ucard .gbtn { align-self: stretch; margin-top: auto; }
+.gbtn:disabled { background: #b9bdc9; box-shadow: 0 4px 0 #8f93a0; cursor: default; }
+.udone { color: #2aa82a; font-size: 34px; margin-top: auto; line-height: 1; }
+.cookers { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.plates { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+
+.gbtn.red.half { grid-column: auto; }
+.gbtn.lang { font-size: 16px; }
+.gbtn.lang.on { box-shadow: 0 0 0 3px #ffd23b, 0 4px 0 #2a7d27; }

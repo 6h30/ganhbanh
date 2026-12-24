@@ -13,12 +13,29 @@ GB.BOOSTERS = [
   { id: 'bell',  name: 'Chuông thần', emoji: '🛎️', desc: 'Phục vụ ngay khách gấp nhất',      price: 200 },
 ];
 
-/* Nâng cấp bếp, mua bằng xu, áp dụng cho mọi quán. costs: giá từng cấp. */
-GB.UPGRADES = [
-  { id: 'speed',    name: 'Bếp nhanh',     desc: 'Bánh chín nhanh hơn 12% mỗi cấp', costs: [300, 600, 1200] },
-  { id: 'plates',   name: 'Thêm đĩa',      desc: 'Thêm 1 đĩa bày bánh mỗi cấp',     costs: [400, 900] },
-  { id: 'patience', name: 'Quán dễ chịu',  desc: 'Khách chờ lâu hơn 10% mỗi cấp',   costs: [300, 600, 1200] },
-];
+/* Dụng cụ của mỗi cửa hàng, nâng cấp bằng xu, 3 cấp (hiện bằng 1-3 sao).
+   Mỗi cửa hàng nâng cấp riêng. Giá = costs x (1 + 0.6 x số thứ tự cửa hàng). */
+GB.EQUIP = {
+  cooker:  { costs: [300, 900], slots: [2, 4, 6], speed: [1, 0.85, 0.7] },   // số bếp, hệ số thời gian chín
+  plate:   { costs: [200, 600], slots: [2, 3, 4] },                           // số đĩa
+  drink:   { costs: [250, 750], slots: [1, 2, 3], speed: [1, 0.85, 0.7] },   // số ly, hệ số thời gian pha
+  topping: { costs: [150, 450], bonus: [0, 4, 8] },                           // xu cộng thêm mỗi lần bán
+};
+
+/* Danh sách dụng cụ của một cửa hàng, kèm cấp hiện tại và giá lên cấp kế (null = tối đa). */
+GB.equipment = function (rIdx) {
+  const r = GB.RESTAURANTS[rIdx], b = r.bases[0], mul = 1 + 0.6 * rIdx;
+  const item = (id, kind, name, icon, emoji) => {
+    const def = GB.EQUIP[kind], lv = GB.Save.equip(r.id, id);
+    return { id: id, kind: kind, name: name, icon: icon, emoji: emoji, def: def, lv: lv,
+             cost: lv < def.costs.length ? Math.round(def.costs[lv] * mul / 50) * 50 : null };
+  };
+  return r.toppings.map(t => item('top.' + t.id, 'topping', t.name, 'top.' + t.id, t.emoji)).concat([
+    item('cooker', 'cooker', 'Bếp ' + b.name.toLowerCase(), 'station.' + r.id + '.cooker', '🍳'),
+    item('plate', 'plate', 'Đĩa bày bánh', 'station.' + r.id + '.plate', '🍽️'),
+    item('drink', 'drink', 'Quầy ' + r.drink.name.toLowerCase(), 'drink.' + r.drink.id, r.drink.emoji),
+  ]);
+};
 
 /* Mỗi cửa hàng bán MỘT loại bánh:
    set      – bộ hình dùng chung (nền quán, bếp): hai cửa hàng liền nhau dùng chung một bộ.
@@ -168,7 +185,9 @@ GB.priceOf = function (r, key) {
   if (GB.isDrink(r, key)) return r.drink.price;
   const p = GB.parseKey(key);
   let total = r.bases.find(b => b.id === p.base).price;
-  p.tops.forEach(t => { total += r.toppings.find(x => x.id === t).price; });
+  p.tops.forEach(t => {
+    total += r.toppings.find(x => x.id === t).price + GB.EQUIP.topping.bonus[GB.Save.equip(r.id, 'top.' + t)];
+  });
   return total;
 };
 

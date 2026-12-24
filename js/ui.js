@@ -17,7 +17,7 @@ GB.UI = (function () {
   const boostIco = b => GB.sprite('ui.boost_' + b.id, b.emoji);
 
   function closeOverlay() { overlay.className = ''; overlay.innerHTML = ''; }
-  function openOverlay(html) { overlay.className = 'on'; overlay.innerHTML = html; }
+  function openOverlay(html) { overlay.className = 'on'; overlay.innerHTML = html; GB.localize(overlay); }
 
   /* ---------- Hình một món ---------- */
 
@@ -46,10 +46,11 @@ GB.UI = (function () {
         '<h1 class="htitle">Gánh Bánh</h1>' +
         '<button class="hbtn b1" data-act="map" aria-label="Bản đồ các quán"><span>🗺️</span></button>' +
         '<button class="hbtn b2" data-act="book" aria-label="Sổ bánh"><span>📖</span></button>' +
-        '<button class="hbtn b3" data-act="upgrades" aria-label="Nâng cấp bếp"><span>🥄</span></button>' +
+        '<button class="hbtn b3" data-act="upgrades" aria-label="Nâng cấp dụng cụ"><span>🥄</span></button>' +
         '<button class="hstart" data-act="intro" data-a="' + n.r + '" data-b="' + n.l + '">' +
           '<small>' + GB.RESTAURANTS[n.r].name + '</small>Vào ca ' + GB.levelNo(n.r, n.l) + '</button>' +
       '</div>';
+    GB.localize(app);
   }
 
   /* ---------- Bản đồ: lưới thẻ cửa hàng ---------- */
@@ -74,6 +75,7 @@ GB.UI = (function () {
     });
     html += '</div></div>';
     app.innerHTML = html;
+    GB.localize(app);
   }
 
   /* Danh sách ca của một cửa hàng. */
@@ -114,28 +116,42 @@ GB.UI = (function () {
           '<button class="buy" data-act="buyBoost" data-a="' + b.id + '">+1 · ' + b.price + ' xu</button></div>').join('') +
         '</div>' +
         '<p class="wallet">Bạn có ' + S.coins() + ' xu</p>' +
-        '<button class="btn ghost" data-act="upgrades">Nâng cấp bếp</button>' +
+        '<button class="btn ghost" data-act="upgrades">Nâng cấp dụng cụ</button>' +
         '<button class="btn big" data-act="open">Mở bán</button>' +
       '</div></div>');
   }
 
-  /* ---------- Nâng cấp bếp ---------- */
+  /* ---------- Nâng cấp dụng cụ của từng cửa hàng ---------- */
 
-  function showUpgrades() {
-    const up = S.upgrades();
-    openOverlay('<div class="panel wide">' +
+  let upShop = 0;   // cửa hàng đang xem trong bảng nâng cấp
+
+  function statRows(it) {
+    const d = it.def, n = it.lv, m = Math.min(n + 1, d.costs.length), r = GB.RESTAURANTS[upShop];
+    const row = (icon, a, b) => '<span class="ustat">' + icon + ' ' + a + (it.cost === null ? '' : ' ▶ <b>' + b + '</b>') + '</span>';
+    const secs = (base, lv) => (Math.round(base * d.speed[lv] * 10) / 10) + 's';
+    if (it.kind === 'topping') { const p = r.toppings.find(t => 'top.' + t.id === it.id).price; return row('🪙', p + d.bonus[n], p + d.bonus[m]); }
+    if (it.kind === 'plate') return row('🍽️', d.slots[n], d.slots[m]);
+    const base = it.kind === 'cooker' ? r.bases[0].cookTime : r.drink.brewTime;
+    return row('⏱️', secs(base, n), secs(base, m)) + row('🛎️', d.slots[n], d.slots[m]);
+  }
+
+  function showUpgrades(ri) {
+    if (ri !== undefined) upShop = ri;
+    const r = GB.RESTAURANTS[upShop];
+    const prev = upShop > 0, next = upShop + 1 < GB.RESTAURANTS.length && S.restaurantUnlocked(upShop + 1);
+    openOverlay('<div class="panel upg">' +
       '<button class="x" data-act="close" aria-label="Đóng">✕</button>' +
-      '<h2>Nâng cấp bếp</h2><p class="wallet">Bạn có ' + S.coins() + ' xu</p>' +
-      GB.UPGRADES.map(u => {
-        const cost = S.upgradeCost(u.id);
-        const pips = u.costs.map((_, i) => '<i class="' + (i < up[u.id] ? 'on' : '') + '"></i>').join('');
-        return '<div class="urow"><div class="uinfo"><b>' + u.name + '</b><small>' + u.desc + '</small>' +
-          '<span class="pips">' + pips + '</span></div>' +
-          (cost === null ? '<span class="maxed">Tối đa</span>'
-            : '<button class="buy" data-act="buyUp" data-a="' + u.id + '"' + (S.coins() < cost ? ' disabled' : '') + '>' + cost + ' xu</button>') +
-          '</div>';
-      }).join('') +
-      '</div>');
+      '<div class="uhead"><h2>Nâng cấp</h2><span class="ucoins">' + ico('coin', '🪙', '') + ' ' + S.coins() + '</span>' +
+        '<span class="ushop"><button data-act="upshop" data-a="' + (upShop - 1) + '"' + (prev ? '' : ' disabled') + ' aria-label="Cửa hàng trước">‹</button>' +
+        '<b>' + r.name + '</b>' +
+        '<button data-act="upshop" data-a="' + (upShop + 1) + '"' + (next ? '' : ' disabled') + ' aria-label="Cửa hàng sau">›</button></span></div>' +
+      '<div class="ugrid">' + GB.equipment(upShop).map(it =>
+        '<div class="ucard">' + GB.sprite(it.icon, it.emoji) +
+        '<span class="ustars" role="img" aria-label="Cấp ' + (it.lv + 1) + ' trên 3">' + '★'.repeat(it.lv + 1) + '<i>' + '★'.repeat(2 - it.lv) + '</i></span>' +
+        '<b class="uname">' + it.name + '</b>' + statRows(it) +
+        (it.cost === null ? '<span class="udone" aria-label="Đã tối đa">✔</span>'
+          : '<button class="gbtn" data-act="buyUp" data-a="' + it.id + '"' + (S.coins() < it.cost ? ' disabled' : '') + '>🪙 ' + it.cost + '</button>') +
+        '</div>').join('') + '</div></div>');
   }
 
   /* ---------- Sổ bánh: các món đã mở ---------- */
@@ -181,6 +197,7 @@ GB.UI = (function () {
         '<div class="tut" id="tut" hidden><div class="tutring" id="tutring"><span>👆</span></div>' +
           '<div class="tutbox"><span id="tuttext"></span><button data-act="tutskip">Bỏ qua</button></div></div>' +
       '</div>';
+    GB.localize(app);
     if (ri === 0 && li === 0 && !S.tutorialDone()) GB.Tutorial.start(level);
     renderDynamic();
   }
@@ -243,9 +260,9 @@ GB.UI = (function () {
         : (GB.ASSETS['drink.' + r.drink.id + '.empty'] ? GB.sprite('drink.' + r.drink.id + '.empty', '') : '') +
           '<span class="bar"><i id="dk-' + i + '"></i></span>') +
       '</button>').join('') + '</div>';
-    const b = r.bases[0], mid = Math.ceil(b.slots / 2);
+    const b = r.bases[0], n = L.cookers[b.id].length, mid = Math.ceil(n / 2);
     return cookersHTML(L, b, 'left', 0, mid) + toppingsHTML(L, r.toppings.slice(0, half), 'left') + plates +
-      toppingsHTML(L, r.toppings.slice(half), 'right') + cookersHTML(L, b, 'right', mid, b.slots) +
+      toppingsHTML(L, r.toppings.slice(half), 'right') + cookersHTML(L, b, 'right', mid, n) +
       doughHTML(L, b, 'left') + drinks + doughHTML(L, b, 'right');
   }
 
@@ -253,6 +270,7 @@ GB.UI = (function () {
   function renderDynamic() {
     $('custs').innerHTML = customersHTML(level);
     $('counter').innerHTML = counterHTML(level);
+    GB.localize($('custs')); GB.localize($('counter'));
     level.dirty = false;
   }
 
@@ -271,7 +289,7 @@ GB.UI = (function () {
       $('p-trash').classList.toggle('warn', L.trashed >= rule.limit);
     }
     $('h-coins').textContent = L.coins;
-    $('msg').textContent = L.msg;
+    $('msg').textContent = GB.tr(L.msg);
     GB.BOOSTERS.forEach(b => {
       const n = S.booster(b.id);
       $('bn-' + b.id).textContent = n;
@@ -291,7 +309,7 @@ GB.UI = (function () {
       el.style.width = Math.min(100, f * 100) + '%';
     }));
     L.drinks.forEach((d, i) => {
-      const el = !d.ready && $('dk-' + i); if (el) el.style.width = Math.min(100, d.t / r.drink.brewTime * 100) + '%';
+      const el = !d.ready && $('dk-' + i); if (el) el.style.width = Math.min(100, d.t / L.brewTime * 100) + '%';
     });
   }
 
@@ -326,8 +344,16 @@ GB.UI = (function () {
         '<div class="sbtns">' +
           '<button class="gbtn" data-act="replaytut">📘 Hướng dẫn</button>' +
           '<button class="gbtn" data-act="about">ℹ️ Giới thiệu</button>' +
-          '<button class="gbtn red" data-act="reset">🗑 Xóa tiến trình</button>' +
+          '<button class="gbtn" data-act="language">🌐 Ngôn ngữ</button>' +
+          '<button class="gbtn red half" data-act="reset">🗑 Xóa tiến trình</button>' +
         '</div></div></div>');
+  }
+
+  function showLanguage() {
+    openOverlay('<div class="panel wide"><button class="x" data-act="settings" aria-label="Đóng">✕</button><h2>Chọn ngôn ngữ</h2>' +
+      '<div class="sbtns">' + GB.LANGS.map(l => '<button class="gbtn lang ' + (l.id === GB.lang() ? 'on' : '') + '" data-act="lang" data-a="' + l.id +
+        '" lang="' + l.id + '" aria-pressed="' + (l.id === GB.lang()) + '"><span>' + l.flag + '</span> ' + l.name + (l.id === GB.lang() ? ' ✔' : '') + '</button>').join('') +
+      '</div></div>');
   }
 
   function showAbout() {
@@ -353,7 +379,7 @@ GB.UI = (function () {
     if (GB.Tutorial.wantsOutro() && !overlay.className) showTutorialOutro();
     if (!t) { box.hidden = true; return; }
     box.hidden = false;
-    $('tuttext').textContent = t.text;
+    $('tuttext').textContent = GB.tr(t.text);
     const el = document.querySelector('.play ' + t.sel), ring = $('tutring');
     if (!el) { ring.hidden = true; return; }
     const a = el.getBoundingClientRect(), p = box.parentNode.getBoundingClientRect();
@@ -411,21 +437,24 @@ GB.UI = (function () {
       case 'toggle': S.toggleSetting(a); GB.Audio.play('ding'); reshowSound(); break;
       case 'vol': S.stepSetting(a, n); GB.Audio.refresh(); GB.Audio.play('coin'); reshowSound(); break;
       case 'avatar': S.setProfile('avatar', Number(a)); showSettings(); break;
-      case 'rename': { const v = prompt('Tên của bạn', S.profile().name); if (v && v.trim()) S.setProfile('name', v.trim().slice(0, 16)); showSettings(); break; }
+      case 'rename': { const v = prompt(GB.tr('Tên của bạn'), S.profile().name); if (v && v.trim()) S.setProfile('name', v.trim().slice(0, 16)); showSettings(); break; }
       case 'about': showAbout(); break;
+      case 'language': showLanguage(); break;
+      case 'lang': S.setSetting('lang', a); GB.setLang(a); showHome(); showLanguage(); break;
       case 'replaytut': S.resetTutorial(); startLevel(0, 0); break;
       case 'shop': showShop(Number(a)); break;
       case 'tutskip': GB.Tutorial.end(level); break;
       case 'tutdone': GB.Tutorial.end(level); closeOverlay(); break;
       case 'map': showMap(); break;
       case 'book': showBook(); break;
-      case 'upgrades': showUpgrades(); break;
+      case 'upgrades': showUpgrades(pending ? pending.r : S.nextLevel().r); break;
+      case 'upshop': showUpgrades(Number(a)); break;
       case 'intro': showIntro(Number(a), n); break;
       case 'open': startLevel(pending.r, pending.l); break;
       case 'close': closePanel(!!b.closest('.book')); break;
-      case 'buyBoost': if (!S.buyBooster(a)) alert('Không đủ xu.'); showIntro(pending.r, pending.l); break;
-      case 'buyUp': S.buyUpgrade(a); showUpgrades(); break;
-      case 'reset': if (confirm('Xóa toàn bộ tiến trình?')) { S.reset(); showHome(); } break;
+      case 'buyBoost': if (!S.buyBooster(a)) alert(GB.tr('Không đủ xu.')); showIntro(pending.r, pending.l); break;
+      case 'buyUp': if (S.buyEquip(upShop, a)) GB.Audio.play('happy'); showUpgrades(); break;
+      case 'reset': if (confirm(GB.tr('Xóa toàn bộ tiến trình?'))) { S.reset(); showHome(); } break;
       case 'retry': startLevel(level.rIdx, level.lIdx); break;
       case 'pause': showPause(); break;
       case 'resume': level.paused = false; closeOverlay(); break;

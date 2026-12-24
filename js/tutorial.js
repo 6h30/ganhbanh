@@ -12,10 +12,12 @@ GB.Tutorial = (function () {
     L.spawned++; L.dirty = true; L.fx.push('arrive');
   }
 
-  const cookerSel = i => '.cookers.' + (i < 3 ? 'left' : 'right') + ' .cooker:nth-child(' + (i % 3 + 1) + ')';
+  let mid = 3;   // số bếp nằm bên trái quầy
+  const cookerSel = i => '.cookers.' + (i < mid ? 'left' : 'right') + ' .cooker:nth-child(' + (i < mid ? i + 1 : i - mid + 1) + ')';
 
   function cakeStep(L, base) {
     const cookers = L.cookers[base.id];
+    mid = Math.ceil(cookers.length / 2);
     const plate = L.plates.findIndex(it => it && it.base === base.id);
     if (plate >= 0) return { sel: '.plates .plate:nth-child(' + (plate + 1) + ')', text: 'Bấm vào đĩa để đưa bánh cho khách.' };
     const burnt = cookers.findIndex(it => it && it.state === 'burnt');

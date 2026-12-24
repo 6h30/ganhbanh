@@ -9,12 +9,12 @@ GB.Level = function (rIdx, lIdx) {
 
   this.customers = Array(GB.CUSTOMER_SLOTS).fill(null);   // {face, orders:[{key,done}], pat, max, mood}
   this.cookers = {};                                      // baseId -> [null | {t, state}]
-  r.bases.forEach(b => { this.cookers[b.id] = Array(b.slots).fill(null); });
-  const up = GB.Save.upgrades();                         // nâng cấp bếp đã mua
-  this.cookMul = 1 - 0.12 * up.speed;
-  this.cfg.patience *= 1 + 0.1 * up.patience;
-  this.plates = Array(r.plates + up.plates).fill(null);   // null | {base, tops:[]}
-  this.drinks = Array.from({ length: r.drink.slots }, () => ({ t: 0, ready: false }));
+  const E = GB.EQUIP, lv = id => GB.Save.equip(r.id, id);  // dụng cụ đã nâng cấp của cửa hàng này
+  r.bases.forEach(b => { this.cookers[b.id] = Array(E.cooker.slots[lv('cooker')]).fill(null); });
+  this.cookMul = E.cooker.speed[lv('cooker')];
+  this.brewTime = r.drink.brewTime * E.drink.speed[lv('drink')];
+  this.plates = Array(E.plate.slots[lv('plate')]).fill(null);   // null | {base, tops:[]}
+  this.drinks = Array.from({ length: E.drink.slots[lv('drink')] }, () => ({ t: 0, ready: false }));
 
   this.spawned = 0; this.likes = 0; this.lost = 0; this.coins = 0;
   this.combo = 0; this.comboT = 0;
@@ -81,7 +81,7 @@ GB.Level.prototype.update = function (dt) {
   this.drinks.forEach(d => {
     if (d.ready) return;
     d.t += dt;
-    if (d.t >= r.drink.brewTime) { d.ready = true; this.dirty = true; }
+    if (d.t >= this.brewTime) { d.ready = true; this.dirty = true; }
   });
 
   if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.combo = 0; }

@@ -9,7 +9,7 @@ GB.Level = function (rIdx, lIdx, opts) {
   this.endless = !!(opts && opts.endless);
   this.preps = (opts && opts.preps) || [];                // hỗ trợ cả ca đã chọn ở sổ ca
   this.noBurn = this.preps.includes('noburn');
-  this.patMul = this.preps.includes('calm') ? 0.5 : 1;
+  this.patMul = this.preps.includes('calm') ? 0 : 1;
   if (this.preps.includes('extra')) this.cfg.customers += 3;
   if (this.endless) {   // chợ phiên: khách đến mãi, nhanh dần; để mất đủ số khách thì hết phiên
     Object.assign(this.cfg, { customers: Infinity, goal: Infinity, pool: r.dishes.slice(), maxItems: 2,

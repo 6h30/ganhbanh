@@ -9,7 +9,7 @@ GB.FACES = ['👩', '🧑‍🎓', '👵', '👨‍💼'];
 /* Hỗ trợ chọn trước khi mở bán, có tác dụng suốt cả ca. Mỗi lần dùng tốn một cái. */
 GB.PREPS = [
   { id: 'noburn', name: 'Găng chống cháy', emoji: '🧤', desc: 'Cả ca không bánh nào cháy',      price: 300 },
-  { id: 'calm',   name: 'Khách dễ tính',   emoji: '🍵', desc: 'Cả ca khách chờ lâu gấp đôi',    price: 300 },
+  { id: 'calm',   name: 'Khách vui cả ca', emoji: '🍵', desc: 'Cả ca khách không mất kiên nhẫn', price: 300 },
   { id: 'extra',  name: 'Thêm giờ bán',    emoji: '⏰', desc: 'Thêm 3 khách, mục tiêu giữ nguyên', price: 250 },
 ];
 

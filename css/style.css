@@ -403,3 +403,6 @@ html, body { overscroll-behavior: none; }
 .panel.meta .x { top: 6px; right: 6px; }
 .panel.meta h2 { padding: 0 44px; }
 .mbar { text-align: center; }
+
+.diff { margin: 0; font-size: 13px; font-weight: 700; color: #7a5a3a; }
+.diff span { letter-spacing: 1px; }

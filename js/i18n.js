@@ -59,7 +59,7 @@ GB.LANGS = [
     'Rau sống': 'Fresh herbs', 'Mỡ hành': 'Scallion oil', 'Trứng muối': 'Salted egg', 'Tương ớt': 'Chili sauce',
     'Chả lụa': 'Pork roll', 'Hạt sen': 'Lotus seeds', 'Dưa hành': 'Pickled onion', 'Củ kiệu': 'Pickled leek',
     'Cà phê sữa đá': 'Iced milk coffee', 'Trà đá': 'Iced tea', 'Sữa đậu nành': 'Soy milk', 'Trà sen': 'Lotus tea', 'Trà mạn': 'Hot tea',
-    'Đĩa bày bánh': 'Serving plates',
+    'Đĩa bày bánh': 'Serving plates', 'Độ khó': 'Difficulty',
     'Xoay ngang điện thoại để chơi dễ hơn': 'Rotate your phone to landscape for easier play',
   } };
 
@@ -92,7 +92,7 @@ GB.LANGS = [
     [/^Quầy (.+)$/, (m, a) => { const n = name(d, a); return n.charAt(0).toUpperCase() + n.slice(1) + ' station'; }],
     [/^(Giảm|Tăng) (âm thanh|nhạc nền)$/, (m, a, b) => (a === 'Giảm' ? 'Lower ' : 'Raise ') + (b === 'âm thanh' ? 'sound' : 'music')],
     [/^(âm thanh|nhạc nền) (\d) trên 5$/, (m, a, n) => (a === 'âm thanh' ? 'Sound ' : 'Music ') + n + ' of 5'],
-    [/^Cấp (\d) trên 3$/, 'Level $1 of 3'], [/^Ảnh đại diện (\d)$/, 'Avatar $1'],
+    [/^Cấp (\d) trên 3$/, 'Level $1 of 3'], [/^Độ khó (\d) trên 5$/, 'Difficulty $1 of 5'], [/^Ảnh đại diện (\d)$/, 'Avatar $1'],
     [/^(.+): (Làm đầy.+|Khách ngừng.+|Phục vụ ngay.+)$/, (m, a, b) => (d[a] || a) + ': ' + (d[b] || b)],
     [/^(.+) ✎$/, (m, a) => (d[a] || a) + ' ✎'],
     // Tên món: "Bánh rán mật ong, đậu xanh" hoặc danh sách món mới cách nhau bằng dấu phẩy

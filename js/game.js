@@ -9,7 +9,7 @@ GB.Level = function (rIdx, lIdx, opts) {
   this.endless = !!(opts && opts.endless);
   if (this.endless) {   // chợ phiên: khách đến mãi, nhanh dần; để mất đủ số khách thì hết phiên
     Object.assign(this.cfg, { customers: Infinity, goal: Infinity, pool: r.dishes.slice(), maxItems: 2,
-      rule: { type: 'likes' }, patience: 26, spawnEvery: 5 });
+      rule: { type: 'likes' }, patience: 26, spawnEvery: 5, multi: 0.4, burnMul: 1 });
   }
 
   this.customers = Array(GB.CUSTOMER_SLOTS).fill(null);   // {face, orders:[{key,done}], pat, max, mood}
@@ -38,6 +38,7 @@ GB.Level.COMBO_WINDOW = 4;   // giây giữa hai lần phục vụ để giữ c
 GB.Level.prototype.say = function (text) { this.msg = text; this.msgT = 2.2; };
 
 GB.Level.prototype.cookTime = function (base) { return base.cookTime * this.cookMul; };
+GB.Level.prototype.burnTime = function (base) { return base.burnTime * this.cfg.burnMul; };
 
 GB.Level.prototype.remaining = function () {
   if (this.endless) return GB.Meta.LIVES - this.lost;
@@ -82,7 +83,7 @@ GB.Level.prototype.update = function (dt) {
       if (!it || it.state === 'burnt') return;
       it.t += dt;
       if (it.state === 'cook' && it.t >= ct) { it.state = 'done'; this.dirty = true; this.fx.push('ding'); }
-      else if (it.state === 'done' && it.t >= ct + b.burnTime) { it.state = 'burnt'; this.burnt++; this.dirty = true; this.fx.push('burn'); this.checkRule(); }
+      else if (it.state === 'done' && it.t >= ct + this.burnTime(b)) { it.state = 'burnt'; this.burnt++; this.dirty = true; this.fx.push('burn'); this.checkRule(); }
     });
   });
 
@@ -101,7 +102,7 @@ GB.Level.prototype.update = function (dt) {
 
 GB.Level.prototype.spawnCustomer = function (slot) {
   const pool = this.cfg.pool;
-  const n = this.cfg.maxItems > 1 && Math.random() < 0.4 ? 2 : 1;
+  const n = this.cfg.maxItems > 1 && Math.random() < this.cfg.multi ? 2 : 1;
   const orders = [];
   for (let i = 0; i < n; i++) orders.push({ key: pool[Math.floor(Math.random() * pool.length)], done: false });
   this.customers[slot] = {

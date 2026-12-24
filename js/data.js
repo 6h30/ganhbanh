@@ -220,16 +220,21 @@ GB.levelConfig = function (rIdx, lIdx) {
   const r = GB.RESTAURANTS[rIdx];
   const pool = r.dishes.slice(0, GB.UNLOCKS[lIdx]);
   const prev = lIdx > 0 ? GB.UNLOCKS[lIdx - 1] : 0;
-  const customers = 6 + lIdx + Math.floor(rIdx / 2);
+  // Trong một tiệm, ca sau khó hơn ca trước: đông khách hơn, khách đến dồn dập và kém kiên nhẫn hơn,
+  // gọi hai món nhiều hơn, bánh chín xong mau cháy hơn, và phải làm hài lòng tỉ lệ khách cao hơn.
+  const customers = 6 + Math.round(lIdx * 1.3) + Math.floor(rIdx / 3);
   // Ca 1 là ca làm quen; từ ca 2 các luật xoay vòng.
   const type = lIdx === 0 ? 'likes' : GB.RULE_ORDER[lIdx % GB.RULE_ORDER.length];
-  const hard = type === 'likes' && lIdx > 0;
+  const share = Math.min(0.85, 0.55 + lIdx * 0.025 + (type === 'likes' && lIdx > 0 ? 0.07 : 0));
   return {
     customers: customers,
-    goal: Math.ceil(customers * (hard ? 0.85 : 0.7)),    // số khách hài lòng để qua màn
+    goal: Math.ceil(customers * share),                  // số khách hài lòng để qua màn
     rule: { type: type, limit: type === 'likes' ? 0 : (lIdx < 4 ? 3 : lIdx < 7 ? 2 : 1) },
-    patience: Math.max(16, 30 - lIdx - rIdx * 0.5),      // giây khách chịu chờ
-    spawnEvery: Math.max(2.8, 6 - lIdx * 0.3 - rIdx * 0.1),   // giây giữa hai khách
+    patience: Math.max(14, 30 - lIdx * 1.2 - rIdx * 0.15),        // giây khách chịu chờ
+    spawnEvery: Math.max(2.6, 6 - lIdx * 0.28 - rIdx * 0.02),        // giây giữa hai khách
+    burnMul: 1 - lIdx * 0.03,                           // bánh chín để lâu mau cháy hơn
+    multi: lIdx < 3 ? 0 : 0.15 + (lIdx - 3) * 0.06,      // xác suất một khách gọi hai món
+    level: 1 + Math.round(lIdx / (GB.LEVELS_PER_RESTAURANT - 1) * 4),   // độ khó 1..5 để hiện ở sổ ca
     pool: pool,
     newDishes: r.dishes.slice(prev, GB.UNLOCKS[lIdx]),   // món mới mở ở ca này
     maxItems: lIdx >= 3 ? 2 : 1,                         // số món tối đa mỗi khách

@@ -102,6 +102,7 @@ GB.UI = (function () {
       '<button class="x" data-act="close" aria-label="Đóng">✕</button>' +
       '<div class="page">' +
         '<h2 class="badge">Ca ' + GB.levelNo(ri, li) + '</h2><p class="shop">' + r.name + '</p>' +
+        '<p class="diff" role="img" aria-label="Độ khó ' + cfg.level + ' trên 5">Độ khó <span>' + '🔥'.repeat(cfg.level) + '</span></p>' +
         (cfg.newDishes.length ? '<div class="newcake">' + dishHTML(r, cfg.newDishes[0]) + '<span>Món mới<b>' + cfg.newDishes.map(k => GB.dishName(r, k)).join(', ') + '</b></span></div>' : '') +
         '<h3>' + GB.RULES[cfg.rule.type].name + '</h3>' +
         '<div class="goal">' + ico('customers', '👥', '') + '<b>' + cfg.customers + ' khách</b></div>' +
@@ -306,7 +307,7 @@ GB.UI = (function () {
     r.bases.forEach(b => L.cookers[b.id].forEach((it, i) => {
       const el = it && $('ck-' + b.id + '-' + i); if (!el) return;
       const ct = L.cookTime(b);
-      const f = it.state === 'cook' ? it.t / ct : (it.t - ct) / b.burnTime;
+      const f = it.state === 'cook' ? it.t / ct : (it.t - ct) / L.burnTime(b);
       el.style.width = Math.min(100, f * 100) + '%';
     }));
     L.drinks.forEach((d, i) => {

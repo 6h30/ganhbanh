@@ -159,12 +159,12 @@ GB.MetaUI = (function () {
 
   function endlessResult(L) {
     const e = M.state().endless[L.r.id];
-    return '<div class="panel"><h2>' + t('Hết phiên chợ', 'Fair is over') + '</h2>' +
+    return '<div class="panel result"><h2>' + t('Hết phiên chợ', 'Fair is over') + '</h2>' +
       (L.newBest ? '<p class="unlock">' + t('Kỷ lục mới!', 'New record!') + '</p>' : '') +
       '<div class="bigscore">' + L.coins + '</div>' +
       '<p>👍 ' + L.likes + ' · 🪙 +' + L.coins + '<br>' + t('Cao nhất', 'Best') + ': ' + e.best + '</p>' +
-      '<button class="btn" data-act="retry">' + t('Chơi lại', 'Play again') + '</button>' +
-      '<button class="btn ghost" data-act="home">' + t('Về màn hình chính', 'Home') + '</button></div>';
+      '<div class="acts"><button class="btn" data-act="retry">' + t('Chơi lại', 'Play again') + '</button>' +
+      '<button class="btn ghost" data-act="home">' + t('Về màn hình chính', 'Home') + '</button></div></div>';
   }
 
   /* ---------- Tiệm ngọc: đổi ngọc lấy xu và trợ giúp ---------- */

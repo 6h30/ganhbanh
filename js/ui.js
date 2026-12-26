@@ -46,9 +46,10 @@ GB.UI = (function () {
         '<div class="hpill p3"><span class="ico">💎</span><b>' + S.gems() + '</b></div>' + GB.MetaUI.homeHTML() +
         '<button class="hset" data-act="settings" aria-label="Cài đặt">' + '⚙️' + '</button>' +
         '<h1 class="htitle">Gánh Bánh</h1>' +
-        '<button class="hbtn b1" data-act="map" aria-label="Bản đồ các quán"><span>🗺️</span></button>' +
-        '<button class="hbtn b2" data-act="book" aria-label="Sổ bánh"><span>📖</span></button>' +
-        '<button class="hbtn b3" data-act="upgrades" aria-label="Nâng cấp dụng cụ"><span>🥄</span></button>' +
+        '<button class="hbtn b1" data-act="map" aria-label="Bản đồ các quán"><span>🗺️</span><small>Bản đồ</small></button>' +
+        '<button class="hbtn b2" data-act="book" aria-label="Sổ bánh"><span>📖</span><small>Sổ bánh</small></button>' +
+        '<button class="hbtn b3" data-act="upgrades" aria-label="Nâng cấp dụng cụ"><span>🥄</span><small>Nâng cấp</small>' +
+          (GB.equipment(n.r).some(x => x.cost !== null && x.cost <= S.coins()) ? '<i class="dot" role="img" aria-label="Có thể nâng cấp"></i>' : '') + '</button>' +
         '<button class="hstart" data-act="intro" data-a="' + n.r + '" data-b="' + n.l + '">' +
           '<small>' + GB.RESTAURANTS[n.r].name + '</small>Vào ca ' + GB.levelNo(n.r, n.l) + '</button>' +
       '</div>';
@@ -117,14 +118,14 @@ GB.UI = (function () {
         '<h3>Trợ giúp</h3>' +
         '<div class="bsts">' + GB.BOOSTERS.map(b =>
           '<div class="bst">' + boostIco(b) + '<b>x' + S.booster(b.id) + '</b><small>' + b.desc + '</small>' +
-          '<button class="buy" data-act="buyBoost" data-a="' + b.id + '">+1 · ' + b.price + ' xu</button></div>').join('') +
+          '<button class="buy" data-act="buyBoost" data-a="' + b.id + '"' + (S.coins() < b.price ? ' disabled' : '') + '>+1 · ' + b.price + ' xu</button></div>').join('') +
         '</div>' +
         '<h3>Hỗ trợ cả ca</h3>' +
         '<div class="bsts">' + GB.PREPS.map(b => {
           const n = S.booster(b.id), on = preps.includes(b.id) && n > 0;
           return '<div class="bst"><button class="prep ' + (on ? 'on' : '') + '" data-act="prep" data-a="' + b.id + '" aria-pressed="' + on + '" aria-label="' + b.name + '"' + (n > 0 ? '' : ' disabled') + '>' +
             '<span>' + b.emoji + '</span>' + (on ? '<i>✔</i>' : '') + '</button><b>x' + n + '</b><small>' + b.desc + '</small>' +
-            '<button class="buy" data-act="buyBoost" data-a="' + b.id + '">+1 · ' + b.price + ' xu</button></div>';
+            '<button class="buy" data-act="buyBoost" data-a="' + b.id + '"' + (S.coins() < b.price ? ' disabled' : '') + '>+1 · ' + b.price + ' xu</button></div>';
         }).join('') + '</div>' +
         '<p class="wallet">Bạn có ' + S.coins() + ' xu</p>' +
         '<button class="btn ghost" data-act="upgrades">Nâng cấp dụng cụ</button>' +
@@ -194,7 +195,7 @@ GB.UI = (function () {
           '<button class="round" data-act="pause" aria-label="Tạm dừng">' + ico('pause', '⏸') + '</button>' +
           '<div class="pill">' + ico('customers', '👥') + '<b id="h-left"></b></div>' +
           '<div class="pill grow">' + ico('thumb', '👍') + '<div class="meter"><i id="h-like"></i></div><b id="h-liketxt"></b></div>' +
-          '<div class="pill">' + ico('flame', '🔥') + '<b id="h-combo"></b></div>' +
+          '<div class="pill" id="p-combo">' + ico('flame', '🔥') + '<b id="h-combo"></b></div>' +
           '<div class="pill" id="p-burnt">' + ico('flame_x', '♨️') + '<b id="h-burnt"></b></div>' +
           (level.cfg.rule.type === 'trash' ? '<div class="pill" id="p-trash">' + ico('trash', '🗑') + '<b id="h-trash"></b></div>' : '') +
           '<div class="pill">' + ico('coin', '🪙') + '<b id="h-coins"></b></div>' +
@@ -203,6 +204,7 @@ GB.UI = (function () {
           '<button class="bbtn" id="bb-' + b.id + '" data-act="boost" data-a="' + b.id + '" aria-label="' + b.name + ': ' + b.desc + '">' +
           boostIco(b) + '<b id="bn-' + b.id + '"></b></button>').join('') + '</div>' +
         '<div class="custs" id="custs"></div>' +
+        '<div class="custs fxl" id="fxl" aria-hidden="true"></div>' +
         '<div class="counter" id="counter"></div>' +
         '<div class="msgbar"><span id="msg"></span></div>' +
         '<div class="tut" id="tut" hidden><div class="tutring" id="tutring"><span>👆</span></div>' +
@@ -292,6 +294,12 @@ GB.UI = (function () {
     $('h-like').style.width = Math.min(100, L.likes / L.cfg.goal * 100) + '%';
     $('h-liketxt').textContent = L.endless ? L.likes : L.likes + '/' + L.cfg.goal;
     $('h-combo').textContent = 'x' + L.combo;
+    $('p-combo').classList.toggle('hot', L.combo > 1);
+    while (L.pops.length) {
+      const pop = L.pops.shift(), el = document.createElement('span');
+      el.className = 'floaty' + (pop.bad ? ' bad' : ''); el.textContent = pop.text; el.style.gridColumn = pop.i + 1;
+      $('fxl').appendChild(el); setTimeout(() => el.remove(), 1000);
+    }
     const rule = L.cfg.rule;
     $('h-burnt').textContent = L.burnt + (rule.type === 'burnt' ? '/' + rule.limit : '');
     if (rule.type === 'burnt') $('p-burnt').classList.toggle('warn', L.burnt >= rule.limit);
@@ -417,15 +425,19 @@ GB.UI = (function () {
     const lastOfShop = L.lIdx + 1 >= GB.LEVELS_PER_RESTAURANT;
     const nr = lastOfShop ? L.rIdx + 1 : L.rIdx, nl = lastOfShop ? 0 : L.lIdx + 1;
     const hasNext = win && nr < GB.RESTAURANTS.length;
-    openOverlay('<div class="panel"><h2>' + (win ? 'Hết ca, đạt rồi!' : L.failed ? 'Phạm luật của ca' : 'Chưa đạt') + '</h2>' +
+    const c = L.cfg, marks = [c.goal, Math.ceil((c.goal + c.customers) / 2), c.customers];
+    const need = L.stars < 3 && !L.failed ? marks[L.stars] - L.likes : 0;
+    const hint = need > 0 ? (L.stars === 0 ? 'Còn thiếu ' + need + ' khách hài lòng để qua ca' : 'Thêm ' + need + ' khách hài lòng nữa để được ' + (L.stars + 1) + ' sao') : '';
+    openOverlay('<div class="panel result"><h2>' + (win ? 'Hết ca, đạt rồi!' : L.failed ? 'Phạm luật của ca' : 'Chưa đạt') + '</h2>' +
       (L.failed ? '<p class="failwhy">' + L.failed + '</p>' : '') +
       '<div class="bigstars">' + stars(L.stars) + '</div>' +
       '<p>👍 ' + L.likes + '/' + L.cfg.goal + ' khách hài lòng<br>🪙 +' + L.coins + ' xu' +
       (L.burnt ? '<br>Bánh cháy: ' + L.burnt : '') + '</p>' +
+      (hint ? '<p class="hint">' + hint + '</p>' : '') +
       (hasNext && lastOfShop ? '<p class="unlock">Mở khóa: ' + GB.RESTAURANTS[nr].name + '</p>' : '') +
-      (hasNext ? '<button class="btn" data-act="intro" data-a="' + nr + '" data-b="' + nl + '">Ca tiếp</button>' : '') +
+      '<div class="acts">' + (hasNext ? '<button class="btn" data-act="intro" data-a="' + nr + '" data-b="' + nl + '">Ca tiếp</button>' : '') +
       '<button class="btn ' + (hasNext ? 'ghost' : '') + '" data-act="retry">Chơi lại</button>' +
-      '<button class="btn ghost" data-act="home">Về màn hình chính</button></div>');
+      '<button class="btn ghost" data-act="home">Về màn hình chính</button></div></div>');
   }
 
   /* Đóng bảng phủ: quay về sổ ca nếu đang mở dở, không thì về màn phía dưới. */
@@ -488,7 +500,10 @@ GB.UI = (function () {
   }
   // Dùng click cho nút menu, pointerdown cho quầy để phản hồi nhanh và không mất thao tác khi vẽ lại.
   document.addEventListener('pointerdown', e => { if (e.target.closest('.counter')) onTap(e); });
+  const closeBtn = () => overlay.querySelector('[data-act=close]');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && closeBtn()) closeBtn().click(); });
   document.addEventListener('click', e => {
+    if (e.target === overlay) { if (closeBtn()) closeBtn().click(); return; }   // chạm ra ngoài bảng để đóng
     if (e.target.closest('.counter')) return;
     if (e.target.closest('[data-act]')) GB.Audio.play('tap');
     onTap(e);

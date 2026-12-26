@@ -33,6 +33,7 @@ GB.Level = function (rIdx, lIdx, opts) {
   this.held = null;                                       // bánh cháy đang cầm: {base, i}
   this.trash = false; this.paused = false; this.over = false; this.stars = 0;
   this.msg = ''; this.msgT = 0;
+  this.pops = [];                                         // chữ bay lên ở chỗ khách: {i, text, bad}
   this.fx = [];                                           // tên âm thanh chờ phát, ui.js lấy ra mỗi khung hình
   this.dirty = true;
 };
@@ -76,7 +77,7 @@ GB.Level.prototype.update = function (dt) {
     if (mood !== c.mood) { c.mood = mood; this.dirty = true; }
     if (c.pat <= 0) {
       this.customers[i] = null; this.lost++; this.combo = 0;
-      this.say('Khách bỏ đi mất rồi!'); this.dirty = true; this.fx.push('leave');
+      this.say('Khách bỏ đi mất rồi!'); this.dirty = true; this.fx.push('leave'); this.pops.push({ i: i, text: '💢', bad: true });
     }
   });
 
@@ -171,6 +172,7 @@ GB.Level.prototype.serve = function (key) {
     this.say('+' + pay + ' xu'); this.fx.push('coin');
   }
   this.coins += pay;
+  this.pops.push({ i: best, text: '+' + pay });
   this.dirty = true;
   return true;
 };

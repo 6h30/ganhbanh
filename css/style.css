@@ -413,3 +413,98 @@ html, body { overscroll-behavior: none; }
 .prep.on { border-color: #3fae3a; background: #d6f5cf; }
 .prep i { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; background: #3fae3a; color: #fff; font-size: 13px; font-style: normal; display: flex; align-items: center; justify-content: center; }
 .prep:disabled { opacity: .45; cursor: default; }
+
+
+/* ================= Tối ưu giao diện (lượt 1) ================= */
+/* Phản hồi khi bấm và khi dùng bàn phím */
+:focus-visible { outline: 3px solid #ffd23b; outline-offset: 2px; }
+.btn:active, .gbtn:active:not(:disabled), .buy:active:not(:disabled), .shopcard:active:not(:disabled), .lvl:active:not(:disabled), .eshop:active, .back:active { transform: translateY(2px); filter: brightness(.94); }
+
+/* Bảng phủ: luôn nằm gọn trong màn hình, cuộn bên trong, nút đóng luôn thấy */
+#overlay { padding: 10px; }
+.panel, .panel.wide, .panel.scroll { max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; }
+.panel > .x, .panel.meta .x { position: sticky; top: 0; right: auto; align-self: flex-end; flex: none; margin: -14px -14px -30px 0; }
+.panel > .x ~ h2 { padding: 0 34px; }
+.panel.book, .panel.settings, .panel.upg { overflow: hidden; }
+.panel.book > .x, .panel.settings > .x, .panel.upg > .x { position: absolute; top: 6px; right: 6px; margin: 0; }
+.panel.book .page, .sleft, .sright { overflow-y: auto; min-height: 0; }
+.panel.upg { display: flex; flex-direction: column; gap: 0; }
+.ugrid { overflow-y: auto; min-height: 0; padding-bottom: 6px; }
+.page .btn.big { position: sticky; bottom: 0; box-shadow: 0 4px 0 #1f6335, 0 -10px 12px 6px #f8ecd0; }
+@media (max-width: 600px) {
+  .panel.book, .panel.settings { overflow-y: auto; }
+  .panel.book .page, .sleft, .sright { overflow: visible; }
+}
+.acts { display: flex; flex-direction: column; gap: 10px; }
+.hint { font-size: 13px; font-weight: 700; color: #8a5a1c; background: #fdebbf; border-radius: 10px; padding: 4px 10px; }
+.bigstars { animation: starpop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes starpop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Một bảng màu chung: kem, xanh lá, vàng, đỏ gạch */
+#app:not(.playing) { background: linear-gradient(#f7e9c9, #ecd3a4); }
+.map { color: #4a2a12; }
+.maphead h1 { color: #a5281f; font-family: Georgia, "Times New Roman", serif; }
+.mapstats span { background: #fff8ec; border: 2px solid #e0a52e; padding: 4px 12px; }
+.shopcard { border-color: #2f7d57; box-shadow: 0 5px 0 rgba(90,52,19,.35); }
+.sname, .snum, .sfoot { background: #2f7d57; }
+.shopcard.current { border-color: #e0a52e; box-shadow: 0 0 0 4px #fff8ec, 0 5px 0 rgba(90,52,19,.35); }
+.shopcard.current .sname, .shopcard.current .sfoot, .shopcard.current .snum { background: #a5281f; }
+.shopcard.locked { border-color: #a89a82; }
+.shopcard.locked .sname, .shopcard.locked .sfoot, .shopcard.locked .snum { background: #a89a82; }
+.panel.upg { background: #f8ecd0; border: 6px solid #2f7d57; }
+.uhead { background: #2f7d57; border-radius: 12px 12px 0 0; }
+.ushop button { background: #e0a52e; color: #3d2408; }
+.ucard { box-shadow: 0 3px 0 #e0c9a8; }
+.uname { color: #5a3413; }
+.ustat { background: #f6e8c8; color: #5a3413; }
+.gbtn { background: #2f8f4e; box-shadow: 0 4px 0 #1f6335; }
+.gbtn.blue { background: #e0a52e; color: #3d2408; box-shadow: 0 4px 0 #b07c17; }
+.gbtn.lang.on { box-shadow: 0 0 0 3px #ffd23b, 0 4px 0 #1f6335; }
+.mbar i { background: #57b46a; }
+.eshop { border-color: #2f7d57; } .eshop b { color: #2f7d57; }
+
+/* Màn hình chính: tên cho ba nút vẽ sẵn, chấm báo có thể nâng cấp */
+.hbtn small { position: absolute; left: 50%; bottom: -1.6cqh; transform: translateX(-50%); background: #fbf0d2; border: .4cqh solid #2f6b52; border-radius: 3cqh; padding: .1cqh 1.4cqh; font-size: 2.2cqh; font-weight: 800; color: #5a3413; white-space: nowrap; }
+.hbtn .dot { top: 0; right: 0; }
+
+/* Màn chơi: chuỗi phục vụ chỉ hiện khi có, số xu bay lên ở chỗ khách */
+#p-combo { visibility: hidden; }
+#p-combo.hot { visibility: visible; background: #ffe08a; animation: starpop .3s both; }
+.custs.fxl { pointer-events: none; z-index: 6; align-items: start; }
+.floaty { justify-self: center; font-size: 5.4cqh; font-weight: 900; color: #ffe14d; text-shadow: 0 .3cqh 0 #7a3b12, 0 0 1cqh rgba(0,0,0,.5); animation: rise .95s ease-out forwards; }
+.floaty.bad { color: #fff; }
+@keyframes rise { from { transform: translateY(8cqh) scale(.6); opacity: 0; } 20% { opacity: 1; transform: translateY(4cqh) scale(1.15); } to { transform: translateY(-4cqh); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .floaty { animation: fadeonly .95s forwards; } .bigstars, #p-combo.hot { animation: none; } }
+@keyframes fadeonly { from { opacity: 1; } to { opacity: 0; } }
+
+/* Màn hình thấp (điện thoại nằm ngang): gọn lại để không phải cuộn nhiều */
+@media (max-height: 460px) {
+  .panel { padding: 14px 18px; gap: 8px; }
+  .panel h2 { font-size: 20px; }
+  .panel p { line-height: 1.4; }
+  .panel.result { max-width: 460px; }
+  .panel.result .acts { flex-direction: row; } .panel.result .acts .btn { flex: 1; padding: 10px 6px; font-size: 14px; }
+  .bigstars { font-size: 30px; line-height: 1; } .bigscore { font-size: 40px; }
+  .page { padding: 10px 14px; gap: 6px; }
+  .badge { font-size: 24px !important; padding: 2px 22px; }
+  .page h3 { font-size: 17px; }
+  .goal { font-size: 16px; gap: 8px; } .goal .spr { font-size: 28px; height: 30px; }
+  .menu .spr { font-size: 24px; height: 26px; }
+  .newcake { padding: 2px 10px; } .newcake img.spr { height: 40px; width: 40px; } .newcake b { font-size: 15px; }
+  .bst .spr { font-size: 32px; height: 36px; } .prep { width: 44px; height: 44px; font-size: 24px; }
+  .bst small { min-height: 0; }
+  .btn.big { font-size: 19px; padding: 10px; }
+  .panel.meta { max-width: 660px; }
+  .mrow { padding: 6px 10px; }
+  .days { grid-template-columns: repeat(7, 1fr); gap: 5px; } .day.big { grid-column: auto; } .day .gift { font-size: 22px; } .day small { font-size: 10px; }
+  .piggy { font-size: 64px; }
+  .ucard { padding: 8px; gap: 4px; } .ucard > .spr { height: 48px; font-size: 40px; } .uname { min-height: 0; }
+  .uhead { padding: 6px 14px; } .ugrid { padding-top: 8px; }
+  .sgrid { grid-template-columns: repeat(6, 1fr); } .sitem .big { font-size: 24px; }
+  .spic .spr { max-height: 70px; }
+}
+/* Chừa chỗ cho nút đóng ở các bảng hai cột */
+.panel.book .page + .page > h3:first-child { min-height: 40px; display: flex; align-items: center; }
+.sright { padding-right: 56px; }
+.ushop { margin-right: 50px; }
+@media (max-height: 460px) { .buy { min-height: 38px; } .bst small { font-size: 10px; } }

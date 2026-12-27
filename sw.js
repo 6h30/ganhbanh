@@ -1,5 +1,5 @@
 /* Tự sinh bởi tools/build_pwa.py. Đừng sửa tay; chạy lại script khi đổi file. */
-const CACHE = 'ganhbanh-d4712b4d1a';
+const CACHE = 'ganhbanh-c6810336ed';
 const FILES = [
  "assets/art/base_bao_burnt.webp",
  "assets/art/base_bao_cooked.webp",

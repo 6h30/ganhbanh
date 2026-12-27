@@ -601,3 +601,16 @@ html, body { overscroll-behavior: none; }
 .play .gplate .lk { top: 40%; }
 .msgbar { z-index: 7; }
 .msgbar span:not(:empty) { display: inline-block; background: rgba(58,24,10,.82); border-radius: 3cqh; padding: .4cqh 2.4cqh; text-shadow: none; }
+/* Hai bếp phía sau: nhấc bánh và thanh báo chín lên khỏi phần bị bếp trước che */
+.play .cookers .slot:nth-child(2) img.food { height: 7.6cqh; margin-bottom: 3.8cqh; }
+.play .cookers .slot:nth-child(3) img.food { height: 6.8cqh; margin-bottom: 3.2cqh; }
+.cookers .slot:nth-child(2) .bar { bottom: 4.1cqh; }
+.cookers .slot:nth-child(3) .bar { bottom: 3.5cqh; }
+.plates .slot:nth-child(n+3) { --k: .9; } .plates .slot:nth-child(n+5) { --k: .8; }
+.play .plate.art:nth-child(n+3) .spr.dish, .play .plate.art:nth-child(n+3) .dishwrap { margin-top: -2.6cqh; }
+.cookers .slot:nth-child(1) .bar { bottom: 1.2cqh; left: 20%; right: 28%; }
+.cookers.right .slot:nth-child(1) .bar { left: 28%; right: 20%; }
+.cookers .slot:nth-child(3) .bar { bottom: 4.9cqh; }
+.play .cookers .slot:nth-child(3) img.food { height: 6.4cqh; margin-bottom: 4cqh; }
+.play .cookers .slot:nth-child(2) img.food { height: 7.2cqh; margin-bottom: 3.4cqh; }
+.cookers .bar { background: rgba(58,24,10,.7); }

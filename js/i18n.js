@@ -13,7 +13,7 @@ GB.LANGS = [
     // Màn hình chính, bản đồ
     'Gánh Bánh': 'Gánh Bánh', 'Phố Bánh': 'Cake Street', 'Sổ bánh': 'Cake book', 'Cài đặt': 'Settings',
     'Bản đồ các quán': 'Shop map', 'Nâng cấp dụng cụ': 'Upgrade tools', 'Nâng cấp': 'Upgrades',
-    'Về màn hình chính': 'Home', 'Đóng': 'Close', 'Thùng rác': 'Trash bin', 'Tạm dừng': 'Paused',
+    'Về màn hình chính': 'Home', 'Đóng': 'Close', 'Thùng rác': 'Trash bin', 'Nâng cấp dụng cụ để mở thêm chỗ này.': 'Upgrade your tools to unlock this spot.', 'Chỗ chưa mở': 'Locked spot', 'Tạm dừng': 'Paused',
     '🔒 Chưa mở': '🔒 Locked', 'Cửa hàng trước': 'Previous shop', 'Cửa hàng sau': 'Next shop', 'Đã tối đa': 'Maxed out',
     // Sổ ca, kết quả
     'Trợ giúp': 'Boosters', 'Mở bán': 'Open shop', 'Món mới': 'New dish', 'Ca tiếp': 'Next shift',

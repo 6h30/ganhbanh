@@ -1,5 +1,5 @@
 /* Nền 10 quán (1200 x 900, quầy bắt đầu ở 51,5% chiều cao) và màn hình chính (1448 x 1086) */
-const { mix, lite, dark, rnd, G, P, E, R, L, T, put, shine, lotus, halo } = require('./lib');
+const { mix, lite, dark, rnd, G, P, E, R, L, T, put, shine, lotus, halo , shadow } = require('./lib');
 const { CAKES, bun, chungRaw, ball } = require('./food'), F = require('./food').A, I = require('./icons'), H = require('./people');
 const A = {}, Y = 463, WOOD = '#a5622f', RED = '#d8352a', GOLD = '#f6b81f';
 const pic = (x, y, k, s) => T(`translate(${x} ${y}) scale(${k})`, s);
@@ -18,7 +18,31 @@ const garden = (w, h) => R(0, 0, w, h, 0, '#c8ecf5', { p: 0, sw: 0 }) + E(w * .3
 const frame = (x, y, id) => R(x - 62, y - 54, 124, 108, 6, dark(WOOD, .15)) + R(x - 50, y - 42, 100, 84, 3, '#fdf2d6', { p: 0, sw: 2 }) + cake(id, x, y + 2, .28);
 const wall = (c, floor) => `<rect width="1200" height="900" fill="${G(c)}"/>` + [...Array(26)].map(() => `<ellipse cx="${rnd() * 1200}" cy="${rnd() * 340}" rx="${40 + rnd() * 90}" ry="${14 + rnd() * 26}" fill="${rnd() > .5 ? lite(c, .4) : dark(c, .14)}" opacity=".16" filter="url(#soft)"/>`).join('') +
   `<rect y="352" width="1200" height="120" fill="${G(floor, 'l')}"/>` + [...Array(13)].map((_, i) => L(`M${600 + (i - 6) * 78} 352L${600 + (i - 6) * 150} 472`, dark(floor, .25), 3, { op: .5 })).join('') + L('M0 384H1200M0 424H1200', dark(floor, .25), 3, { op: .5 }) + `<rect y="342" width="1200" height="13" fill="${dark(floor, .3)}" opacity=".7"/>`;
-const counter = c => { let s = `<rect y="${Y}" width="1200" height="${900 - Y}" fill="${c}"/><rect y="${Y}" width="1200" height="${900 - Y}" fill="${G(c)}" opacity=".55"/>`; for (let i = 0; i < 130; i++) { const x = rnd() * 1200, y = Y + 26 + rnd() * (900 - Y - 40), w = 60 + rnd() * 190; s += L(`M${x} ${y}q${w / 2} ${rnd() * 12 - 6} ${w} 0`, rnd() > .5 ? lite(c, .4) : dark(c, .25), 2 + rnd() * 7, { op: .1 }); } return s + halo(170, Y + 60, 620, 210, '#fff3c4', .5) + `<rect y="${Y}" width="1200" height="16" fill="${lite(c, .5)}"/><rect y="${Y + 16}" width="1200" height="5" fill="${dark(c, .4)}" opacity=".45"/><rect y="${Y - 7}" width="1200" height="7" fill="#3a1606" opacity=".35"/>`; };
+/* Quầy bếp nhìn theo phối cảnh: mặt quầy, khăn trải giữa, hai khay gỗ xéo, bệ ly nước, hai bàn nhỏ để khay bột */
+const YC = 387;      // mép sau mặt quầy; css/style.css đặt đồ vật theo đúng khung này
+const flip = s => T('translate(1200 0) scale(-1 1)', s);
+const counter = (c, run) => {
+  const cab = '#7d3f24', cream = '#f3dfb4', wood = '#c4854c';
+  let s = `<rect y="${YC}" width="1200" height="${900 - YC}" fill="${G(cab)}"/>`;
+  const door = R(-30, 700, 142, 230, 10, dark(cab, .12), { p: 1 }) + R(-14, 722, 108, 230, 8, lite(cab, .1), { p: 1, sw: 2.4 }) + E(82, 800, 7, 7, GOLD, { p: 0, sw: 2.4 });
+  s += door + flip(door);
+  s += P(`M-20 ${YC}H1220V662Q900 700 600 700T-20 662Z`, cream, { p: 1 }) + P(`M-20 ${YC}H1220V628Q900 664 600 664T-20 628Z`, c, { p: 0 });
+  for (let i = 0; i < 46; i++) { const x = rnd() * 1150, y = YC + 24 + rnd() * 215, w = 50 + rnd() * 130; s += L(`M${x} ${y}q${w / 2} 3 ${w} 0`, rnd() > .5 ? lite(c, .4) : dark(c, .25), 2 + rnd() * 5, { op: .13 }); }
+  s += `<rect y="${YC}" width="1200" height="12" fill="${lite(c, .5)}"/>`;
+  // khăn trải giữa quầy
+  s += P('M466 398H734L806 690H394Z', run, { p: 1 }) + L('M480 410H720L786 676H414Z', '#f3c866', 4) + L('M600 414V672', dark(run, .25), 3, { op: .5 });
+  for (let i = 0; i < 9; i++) s += L(`M${404 + i * 49} 692v14`, '#f3c866', 7);
+  // khay gỗ xéo để đồ ăn kèm
+  const tray = P('M352 402H452L390 640H240Z', dark(wood, .25), { p: 1 }) + P('M364 416H434L378 606H268Z', lite(wood, .14), { p: 1, sw: 2.6 }) + L('M342 480L324 540M356 540L336 590M392 440L372 510', dark(wood, .2), 3, { op: .5 }) + P('M240 640H390L387 664H238Z', dark(wood, .12), { p: 1 }) + R(290, 645, 50, 11, 6, dark(wood, .5), { p: 0, sw: 2 });
+  s += tray + flip(tray);
+  // bàn nhỏ để khay bột
+  const table = R(156, 770, 24, 150, 4, dark(wood, .3), { p: 1 }) + R(362, 770, 24, 150, 4, dark(wood, .3), { p: 1 }) + `<rect x="180" y="780" width="182" height="120" fill="#3a1a0e" opacity=".55"/>` + [868, 854, 840, 826].map(y => R(206, y, 130, 13, 6, '#fbf4e4', { p: 1, sw: 2.4 })).join('') + P('M164 700H384L402 764H140Z', lite(wood, .08), { p: 1 }) + R(140, 762, 262, 24, 6, dark(wood, .15), { p: 1 });
+  s += table + flip(table);
+  // bệ để ly nước
+  s += P('M416 716H784L804 800H396Z', '#f6e8c8', { p: 1 }) + R(396, 796, 408, 130, 4, run, { p: 1 }) + L('M400 816H800', '#f3c866', 5);
+  s += [470, 600, 730].map(x => shadow(x, 790, 52, 12, .22) + E(x, 782, 52, 14, wood, { p: 1, sw: 2.6 })).join('');
+  return s;
+};
 const rays = c => `<path d="M0 0L210 0L620 460H330ZM0 90L0 220L230 460H60Z" fill="${c}" opacity=".16"/>`;
 const palm = (x, y, k) => put(x, y, k, L('M0 0Q16-90-6-180', '#6b4420', 17) + L('M0 0Q16-90-6-180', '#a8743c', 11) + [-170, -140, -100, -60, -25, 5].map(a => { const c = Math.cos(a / 57.3), s = Math.sin(a / 57.3); return P(`M-6-180Q${-6 + 60 * c} ${-206 + 50 * s} ${-6 + 104 * c} ${-160 + 70 * s}Q${-6 + 46 * c} ${-176 + 44 * s}-6-180Z`, '#4f9d3f', { p: 1, sw: 2.5 }); }).join(''));
 const SC = {
@@ -29,7 +53,8 @@ const SC = {
   banhtet: (id, alt) => { const peach = (x, y, k, f) => put(x, y, k, L(f > 0 ? 'M0 20Q10-90 90-170M10-60Q-40-120-30-210M40-120Q100-110 150-140M4-30Q60-60 100-60' : 'M0 20Q-10-90-90-170M-10-60Q40-120 30-210M-40-120Q-100-110-150-140M-4-30Q-60-60-100-60', '#6b3f22', 13) + [[90, -170], [60, -146], [-30, -210], [-24, -160], [150, -140], [110, -122], [100, -60], [60, -52], [20, -96], [34, -190], [76, -106], [-8, -126], [130, -168], [6, -176], [-48, -186]].map((q, i) => I.flower(q[0] * f, q[1], .44 + (i % 3) * .07, i % 2 ? '#f782a8' : '#fbb0c6', '#fdd04a')).join('')); const ban = x => R(x - 30, 60, 60, 218, 5, RED) + L(`M${x - 20} 74H${x + 20}M${x - 20} 264H${x + 20}`, GOLD, 5) + I.flower(x, 116, .6, GOLD) + lotus(x, 184, .5, GOLD) + I.flower(x, 224, .6, GOLD); return wall(alt ? '#f5c9a8' : '#fbd9c6', '#b5683f') + rays('#fff2c0') + ban(410) + ban(790) + frame(600, 170, id) + lantern(500, 78, .58) + lantern(700, 78, .58) + put(256, 342, .84, glow(0, 50, 60, '#ff9a2c', .8) + pic(-44, 18, .3, I.A['ui.flame']()) + L('M-70 98L60 82M-60 82L74 98', '#5a3014', 17) + R(-62, -62, 124, 84, 18, '#767a7c', { p: 2 }) + E(0, -62, 62, 17, '#c9cccc') + L('M-20-84c-18-18 16-24 0-46M24-84c-18-18 16-24 0-46', '#fff', 14, { op: .7, f: 'soft' })) + table(920, 336, .74) + cake(id, 890, 302, .24) + cake(id, 962, 304, .22) + peach(74, 336, 1, 1) + pot(74, 366, .84, '#3f6fae') + (alt ? kumquat(1140, 372, .84) : peach(1126, 336, 1, -1) + pot(1126, 366, .84, '#3f6fae')); },
 };
 const SHOP = [['ran', 'banhran', '#4fa98c'], ['tieu', 'banhran', '#3f8fa0', 1], ['xeo', 'banhxeo', '#d5733c'], ['khot', 'banhxeo', '#b8573a', 1], ['bao', 'banhbao', '#6b98de'], ['gio', 'banhbao', '#4c7bc4', 1], ['nuong', 'trungthu', '#b5402f'], ['deo', 'trungthu', '#8f4a86', 1], ['chung', 'banhtet', '#4f9f58'], ['tet', 'banhtet', '#3f8a62', 1]];
-SHOP.forEach(([id, sc, c, alt]) => { A['bg.' + id] = Object.assign(() => SC[sc](id, alt) + counter(c), { w: 1200, h: 900 }); });
+const RUN = { banhran: '#c8452f', banhxeo: '#3f8f7c', banhbao: '#c8553f', trungthu: '#3d5f8f', banhtet: '#b8402f' };
+SHOP.forEach(([id, sc, c, alt]) => { A['bg.' + id] = Object.assign(() => `<g transform="translate(0 -39) scale(1 .92)">${SC[sc](id, alt)}</g>` + counter(c, RUN[sc]), { w: 1200, h: 900 }); });
 
 /* ---------- Màn hình chính ---------- */
 const TEAL = '#3f8f7c', YEL = '#f0b440';

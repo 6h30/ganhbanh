@@ -189,16 +189,16 @@ GB.UI = (function () {
     const bg = GB.ASSETS['bg.' + r.id];
     app.className = 'playing';
     app.innerHTML =
-      '<div class="play ' + (bg ? 'hasbg' : '') + '" style="--wall:' + r.theme.wall + ';--counter:' + r.theme.counter + ';' +
+      '<div class="play ' + (bg ? 'hasbg ' : '') + 'set-' + r.set + '" style="--wall:' + r.theme.wall + ';--counter:' + r.theme.counter + ';' +
       (bg ? 'background-image:url(' + bg + ')' : '') + '">' +
+        '<button class="round" data-act="pause" aria-label="Tạm dừng">' + ico('pause', '⏸') + '</button>' +
+        '<div class="pill coins">' + ico('coin', '🪙') + '<b id="h-coins"></b></div>' +
         '<div class="hud">' +
-          '<button class="round" data-act="pause" aria-label="Tạm dừng">' + ico('pause', '⏸') + '</button>' +
           '<div class="pill">' + ico('customers', '👥') + '<b id="h-left"></b></div>' +
-          '<div class="pill grow">' + ico('thumb', '👍') + '<div class="meter"><i id="h-like"></i></div><b id="h-liketxt"></b></div>' +
-          '<div class="pill" id="p-combo">' + ico('flame', '🔥') + '<b id="h-combo"></b></div>' +
+          '<div class="pill grow">' + ico('thumb', '👍') + '<div class="meter"><i id="h-like"></i><b id="h-liketxt"></b></div></div>' +
+          '<div class="pill combo" id="p-combo"><b id="h-combo"></b><span class="cbar"><i id="h-cbar"></i></span></div>' +
           '<div class="pill" id="p-burnt">' + ico('flame_x', '♨️') + '<b id="h-burnt"></b></div>' +
           (level.cfg.rule.type === 'trash' ? '<div class="pill" id="p-trash">' + ico('trash', '🗑') + '<b id="h-trash"></b></div>' : '') +
-          '<div class="pill">' + ico('coin', '🪙') + '<b id="h-coins"></b></div>' +
         '</div>' +
         '<div class="side">' + GB.BOOSTERS.map(b =>
           '<button class="bbtn" id="bb-' + b.id + '" data-act="boost" data-a="' + b.id + '" aria-label="' + b.name + ': ' + b.desc + '">' +
@@ -226,6 +226,11 @@ GB.UI = (function () {
     }).join('');
   }
 
+  /* Quầy luôn bày đủ chỗ; chỗ chưa nâng cấp hiện mờ, kèm ổ khóa. */
+  const most = kind => GB.EQUIP[kind].slots[2];
+  const ghosts = (n, cls, art) => ('<button class="slot art ghost ' + cls + '" data-act="ghost" aria-label="Chỗ chưa mở">' + art +
+    GB.sprite('ui.lock', '🔒', 'lk') + '</button>').repeat(Math.max(0, n));
+
   /* Bếp của bánh: các ô from..to-1 nằm ở một bên quầy. */
   function cookersHTML(L, base, side, from, to) {
     const tray = GB.under('station.' + L.r.id + '.cooker');
@@ -243,7 +248,7 @@ GB.UI = (function () {
       }
       return '<button class="slot cooker ' + cls + (tray ? ' art' : '') + (i === held ? ' held' : '') + '" data-act="cooker" data-a="' + base.id + '" data-b="' + i + '">' +
         tray + inner + '</button>';
-    }).join('') + '</div>';
+    }).join('') + ghosts(most('cooker') / 2 - (to - from), 'gcook', tray) + '</div>';
   }
 
   function toppingsHTML(L, list, side) {
@@ -266,13 +271,14 @@ GB.UI = (function () {
     const plates = '<div class="plates">' + L.plates.map((it, i) =>
       '<button class="slot plate ' + (it ? 'full' : '') + (plateArt ? ' art' : '') + '" data-act="plate" data-a="' + i + '">' +
       plateArt + (it ? dishHTML(r, GB.dishKey(it.base, it.tops)) : '') + '</button>').join('') +
-      '<button class="slot trash ' + (L.trash ? 'on' : '') + (L.held ? ' want' : '') + '" data-act="trash" aria-label="Thùng rác">' + GB.sprite('ui.trash', '🗑') + '</button></div>';
+      ghosts(most('plate') - L.plates.length, 'gplate', plateArt) + '</div>';
+    const trash = '<button class="slot trash ' + (L.trash ? 'on' : '') + (L.held ? ' want' : '') + '" data-act="trash" aria-label="Thùng rác">' + GB.sprite('ui.trash', '🗑') + '</button>';
     const drinks = '<div class="drinks">' + L.drinks.map((d, i) =>
       '<button class="slot drink ' + (d.ready ? 'ready' : '') + '" data-act="drink" data-a="' + i + '">' +
       (d.ready ? GB.sprite('drink.' + r.drink.id, r.drink.emoji)
         : (GB.ASSETS['drink.' + r.drink.id + '.empty'] ? GB.sprite('drink.' + r.drink.id + '.empty', '') : '') +
           '<span class="bar"><i id="dk-' + i + '"></i></span>') +
-      '</button>').join('') + '</div>';
+      '</button>').join('') + ghosts(most('drink') - L.drinks.length, 'gdrink', GB.sprite(['drink.' + r.drink.id + '.empty', 'drink.' + r.drink.id], r.drink.emoji)) + trash + '</div>';
     const b = r.bases[0], n = L.cookers[b.id].length, mid = Math.ceil(n / 2);
     return cookersHTML(L, b, 'left', 0, mid) + toppingsHTML(L, r.toppings.slice(0, half), 'left') + plates +
       toppingsHTML(L, r.toppings.slice(half), 'right') + cookersHTML(L, b, 'right', mid, n) +
@@ -293,7 +299,8 @@ GB.UI = (function () {
     $('h-left').textContent = L.remaining();
     $('h-like').style.width = Math.min(100, L.likes / L.cfg.goal * 100) + '%';
     $('h-liketxt').textContent = L.endless ? L.likes : L.likes + '/' + L.cfg.goal;
-    $('h-combo').textContent = 'x' + L.combo;
+    $('h-combo').textContent = 'Combo' + (L.combo > 1 ? ' x' + L.combo : '');
+    $('h-cbar').style.width = (L.combo ? Math.max(0, L.comboT / GB.Level.COMBO_WINDOW) * 100 : 0) + '%';
     $('p-combo').classList.toggle('hot', L.combo > 1);
     while (L.pops.length) {
       const pop = L.pops.shift(), el = document.createElement('span');
@@ -492,6 +499,7 @@ GB.UI = (function () {
       case 'dough': level.tapDough(a); break;
       case 'cooker': level.tapCooker(a, n); break;
       case 'top': level.tapTopping(a); break;
+      case 'ghost': level.say('Nâng cấp dụng cụ để mở thêm chỗ này.'); break;
       case 'plate': level.tapPlate(Number(a)); break;
       case 'drink': level.tapDrink(Number(a)); break;
       case 'trash': level.toggleTrash(); break;

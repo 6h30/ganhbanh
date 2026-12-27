@@ -24,7 +24,7 @@ GB.BOOSTERS = [
    Mỗi cửa hàng nâng cấp riêng. Giá = costs x (1 + 0.6 x số thứ tự cửa hàng). */
 GB.EQUIP = {
   cooker:  { costs: [300, 900], slots: [2, 4, 6], speed: [1, 0.85, 0.7] },   // số bếp, hệ số thời gian chín
-  plate:   { costs: [200, 600], slots: [2, 3, 4] },                           // số đĩa
+  plate:   { costs: [200, 600], slots: [2, 4, 6] },                           // số đĩa
   drink:   { costs: [250, 750], slots: [1, 2, 3], speed: [1, 0.85, 0.7] },   // số ly, hệ số thời gian pha
   topping: { costs: [150, 450], bonus: [0, 4, 8] },                           // xu cộng thêm mỗi lần bán
 };

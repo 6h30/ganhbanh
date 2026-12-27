@@ -536,3 +536,68 @@ html, body { overscroll-behavior: none; }
 @media (max-height: 460px) { .avs { max-width: none; flex-wrap: nowrap; gap: 4px; } .avs .av { width: 38px; min-width: 0; height: 44px; } }
 /* Nút Vào ca nằm trên tấm bảng đã vẽ trong nền */
 .home.hasbg .hstart { background: none; border: 0; box-shadow: none; left: 58.8cqw; top: 76.4cqh; width: 38.2cqw; height: 18.4cqh; font-size: 8cqh; text-shadow: 0 .4cqh 0 rgba(58,24,10,.55); }
+
+/* ---------- Bố cục màn chơi theo phối cảnh, khớp với quầy vẽ trong tools/art/scenes.js ----------
+   Chỗ mở đầu tiên nằm ở hàng gần nhất (to nhất), nâng cấp mở dần ra phía sau. */
+.play { background-image: linear-gradient(var(--wall) 0 43%, var(--counter) 43%); }
+.round { position: absolute; left: 1.2cqw; top: 1.6cqh; width: 10cqh; height: 10cqh; z-index: 4; }
+.play .round .ico { font-size: 8cqh; }
+.pill { border-color: var(--ink); }
+.pill.coins { position: absolute; left: 1.2cqw; top: 13cqh; height: 6cqh; font-size: 3.2cqh; z-index: 3; }
+.pill.coins .ico { font-size: 3.6cqh; }
+.hud { left: 17cqw; right: 17cqw; top: 0; height: 9.4cqh; gap: 0; align-items: center; background: #fdf3da; border: .5cqh solid var(--ink); border-top: 0; border-radius: 0 0 4cqh 4cqh; box-shadow: inset 0 0 0 .5cqh #e9c98d, 0 .4cqh 0 rgba(58,24,10,.25); padding: 0 1.2cqw; }
+.hud .pill { background: none; border: 0; padding: 0 .7cqw; }
+.meter { position: relative; height: 4.6cqh; border-color: var(--ink); }
+.meter b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3.2cqh; }
+#p-combo { visibility: visible; flex-direction: column; justify-content: center; align-items: stretch; gap: .5cqh; width: 14.5cqw; font-size: 2.7cqh; text-align: center; opacity: .6; }
+#p-combo.hot { background: none; opacity: 1; color: #b8402f; }
+.cbar { height: 1.8cqh; border-radius: 1cqh; border: .3cqh solid var(--ink); background: #ead9b5; overflow: hidden; }
+.cbar i { display: block; height: 100%; background: #eab54e; }
+.custs { top: 11cqh; height: 32cqh; }
+.side { top: 3cqh; right: 1.2cqw; }
+.card { border-color: var(--ink); }
+
+.counter { inset: 0; display: block; pointer-events: none; }
+.counter button { pointer-events: auto; }
+.cookers, .plates, .drinks, .tops { display: contents; }
+.counter .slot, .counter .dough { position: absolute; transform: translate(-50%, -50%); }
+.counter .slot:active, .counter .dough:active { transform: translate(-50%, -50%) scale(.96); }
+.cooker .under, .ghost.gcook .under { inset: 0; }
+.set-banhran .cookers.left .under, .set-trungthu .cookers.left .under { transform: skewX(-13deg); }
+.set-banhran .cookers.right .under, .set-trungthu .cookers.right .under { transform: skewX(13deg); }
+.play .cooker img.food { height: 86%; }
+.play .cooker .food { font-size: 7cqh; }
+.cookers .bar { left: 24%; right: 24%; bottom: .3cqh; }
+.play .plate .spr { font-size: calc(var(--k) * 6.6cqh); }
+.play .plate.art .spr.dish, .play .plate.art .dishwrap { margin-top: -1.6cqh; }
+.cookers .slot:nth-child(1) { top: 64.6cqh; width: 20.5cqw; height: 13.6cqh; z-index: 3; }
+.cookers.left .slot:nth-child(1) { left: 10.8cqw; } .cookers.right .slot:nth-child(1) { left: 89.2cqw; }
+.cookers .slot:nth-child(2) { top: 55.6cqh; width: 18.2cqw; height: 11.8cqh; z-index: 2; }
+.cookers.left .slot:nth-child(2) { left: 15.2cqw; } .cookers.right .slot:nth-child(2) { left: 84.8cqw; }
+.cookers .slot:nth-child(3) { top: 47.9cqh; width: 16cqw; height: 10cqh; z-index: 1; }
+.cookers.left .slot:nth-child(3) { left: 19.2cqw; } .cookers.right .slot:nth-child(3) { left: 80.8cqw; }
+.plates .slot:nth-child(1), .plates .slot:nth-child(2) { top: 64.2cqh; width: 13.4cqw; height: 11.6cqh; z-index: 3; --k: 1.12; }
+.plates .slot:nth-child(1) { left: 42.1cqw; } .plates .slot:nth-child(2) { left: 57.9cqw; }
+.plates .slot:nth-child(3), .plates .slot:nth-child(4) { top: 55.6cqh; width: 11.8cqw; height: 10cqh; z-index: 2; --k: 1; }
+.plates .slot:nth-child(3) { left: 43.3cqw; } .plates .slot:nth-child(4) { left: 56.7cqw; }
+.plates .slot:nth-child(5), .plates .slot:nth-child(6) { top: 48cqh; width: 10.4cqw; height: 8.6cqh; z-index: 1; --k: 0.88; }
+.plates .slot:nth-child(5) { left: 44.4cqw; } .plates .slot:nth-child(6) { left: 55.6cqw; }
+.tops .slot { top: 55.5cqh; width: 10cqw; height: 19cqh; z-index: 4; }
+.tops.left .slot { left: 28.6cqw; } .tops.right .slot { left: 71.4cqw; }
+.play .top .spr { font-size: 11.5cqh; max-width: 100%; }
+.slot.top.art small { font-size: 2.3cqh; margin-top: 0; white-space: nowrap; }
+.dough.left, .dough.right { left: 22.6cqw; top: 77.4cqh; width: 20cqw; height: 17.5cqh; z-index: 5; } .dough.right { left: 77.4cqw; }
+.drinks .slot { top: 79.4cqh; width: 10.4cqw; height: 16cqh; z-index: 5; }
+.drinks .slot:nth-child(1) { left: 50cqw; } .drinks .slot:nth-child(2) { left: 39.2cqw; } .drinks .slot:nth-child(3) { left: 60.8cqw; }
+.play .drink .spr, .play .gdrink .spr:not(.lk) { font-size: 12.4cqh; }
+.drinks .bar { bottom: -1.2cqh; }
+.counter .slot.trash { left: 94.4cqw; top: 87cqh; width: 10cqw; height: 15cqh; margin: 0; }
+.play .trash .spr { font-size: 11cqh; height: 1.25em; }
+.counter .trash.want { animation: want2 .45s ease-in-out infinite alternate; }
+@keyframes want2 { from { transform: translate(-50%, -50%); } to { transform: translate(-50%, -50%) scale(1.15) rotate(-6deg); } }
+.ghost { cursor: default; }
+.ghost > :not(.lk) { opacity: .38; filter: grayscale(.4); }
+.play .ghost .lk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 3.6cqh; opacity: .85; }
+.play .gplate .lk { top: 40%; }
+.msgbar { z-index: 7; }
+.msgbar span:not(:empty) { display: inline-block; background: rgba(58,24,10,.82); border-radius: 3cqh; padding: .4cqh 2.4cqh; text-shadow: none; }

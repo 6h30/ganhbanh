@@ -4,7 +4,7 @@ const A = {}, GOLD = '#f6b81f', GREEN = '#2f8a55', RED = '#d8352a', CREAM = '#fd
 const spin = (n, f) => [...Array(n)].map((_, i) => `<g transform="rotate(${i * 360 / n + .7})">${f(i)}</g>`).join('');
 const badge = s => E(150, 150, 132, 132, GOLD, { p: 2 }) + E(150, 150, 112, 112, GREEN, { p: 1 }) + s + shine(88, 84, 26, 10, -44, .55);
 const flower = (x, y, k, c, c2 = '#c9741a') => put(x, y, k, spin(5, () => E(0, -24, 17, 21, c, { p: 1, sw: 2.6 })) + E(0, 0, 11, 11, c2, { p: 1, sw: 2 }));
-const star = (x, y, k, c = GOLD) => put(x, y, k, P('M0-100L30-36L98-30L46 16L62 84L0 48L-62 84L-46 16L-98-30L-30-36Z', c, { p: 3, sw: 9 }));
+const star = (x, y, k, c = GOLD) => put(x, y, k, P('M0-100L30-36L98-30L46 16L62 84L0 48L-62 84L-46 16L-98-30L-30-36Z', c, { p: 3, sw: 4.4 }));
 A['ui.coin'] = () => E(162, 160, 116, 124, dark(GOLD, .28), { p: 1 }) + E(144, 148, 118, 124, GOLD, { p: 2 }) + E(144, 148, 90, 95, '#e79a14', { p: 1, sw: 4 }) + flower(144, 148, 1.65, '#ffd550') + shine(84, 78, 28, 11, -44, .85);
 A['ui.star'] = () => star(150, 158, 1.32) + shine(104, 118, 24, 10, -40, .7);
 const gem = c => P('M76 54H224L284 124L150 272L16 124Z', c, { p: 2, sw: 6 }) + P('M76 54L108 124H16Z', lite(c, .3), { p: 0, sw: 2.5 }) + P('M76 54H224L192 124H108Z', lite(c, .62), { p: 0, sw: 2.5 }) + P('M224 54L284 124H192Z', c, { p: 0, sw: 2.5 }) + P('M16 124H108L150 272Z', c, { p: 0, sw: 2.5 }) + P('M108 124H192L150 272Z', lite(c, .22), { p: 0, sw: 2.5 }) + P('M192 124H284L150 272Z', dark(c, .16), { p: 0, sw: 2.5 }) + shine(118, 82, 24, 8, -20, .95);

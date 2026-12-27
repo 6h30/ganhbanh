@@ -517,3 +517,22 @@ html, body { overscroll-behavior: none; }
 .prep .emo { height: 1.5em; width: 1.5em; vertical-align: middle; }
 .piggy .emo { height: 1.4em; width: 1.4em; }
 .shopcard .spic i .emo { filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+
+/* ---------- Khung và nút theo nét viền nâu của bộ hình ---------- */
+:root { --ink: #5a2f1a; }
+.panel, .panel.book, .panel.upg { border: 4px solid var(--ink); outline: 0; background: #fbefd3; box-shadow: 0 6px 0 rgba(58,24,10,.45); }
+.panel.quest, .panel h2 { color: #a8402c; }
+.btn, .gbtn, .buy, .x, .badge, .back, .avatar, .shopcard, .shopcard.current, .shopcard.locked, .mapstats span, .hpill, .hset, .mbtn, .hbtn small, .eshop, .ucoins { border: 2.5px solid var(--ink); }
+.mrow, .urow, .brow, .ucard, .sitem, .day, .newcake { border: 2px solid #d9b98a; }
+.x { background: #c8452f; } .btn, .gbtn { background: #6f9a55; box-shadow: 0 4px 0 #46683a; } .btn.ghost { background: #fffaf0; box-shadow: 0 4px 0 #d9b98a; }
+.gbtn.blue, .buy { background: #eab54e; box-shadow: 0 4px 0 #a8752a; } .buy:disabled, .btn:disabled, .gbtn:disabled { background: #d8ccb4; color: #7d6d58; box-shadow: none; border-color: #a8957a; }
+.uhead, .sname, .snum, .sfoot, .back { background: #4f8a78; } .sleft { background: #4f8a78; }
+.shopcard.current .sname, .shopcard.current .sfoot, .shopcard.current .snum { background: #c8452f; }
+.hpill, .hset, .mbtn { background: #fdf3da; }
+.page .btn.big { box-shadow: 0 4px 0 #46683a, 0 -10px 12px 6px #fbefd3; }
+.panel .uhead h2, .panel .sleft h2 { color: #fff6dc; }
+.panel.settings { border: 4px solid var(--ink); background: #fbefd3; }
+.avs { flex-wrap: wrap; justify-content: center; max-width: 160px; }
+@media (max-height: 460px) { .avs { max-width: none; flex-wrap: nowrap; gap: 4px; } .avs .av { width: 38px; min-width: 0; height: 44px; } }
+/* Nút Vào ca nằm trên tấm bảng đã vẽ trong nền */
+.home.hasbg .hstart { background: none; border: 0; box-shadow: none; left: 58.8cqw; top: 76.4cqh; width: 38.2cqw; height: 18.4cqh; font-size: 8cqh; text-shadow: 0 .4cqh 0 rgba(58,24,10,.55); }

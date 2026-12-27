@@ -4,7 +4,7 @@ window.GB = window.GB || {};
 
 GB.LEVELS_PER_RESTAURANT = 10;  // số ca mỗi cửa hàng (10 ca x 3 sao = 30 sao); qua đủ mới mở cửa hàng kế
 GB.CUSTOMER_SLOTS = 3;
-GB.FACES = ['👩', '🧑‍🎓', '👵', '👨‍💼'];
+GB.FACES = ['🐱', '🐃', '🐶', '🦆', '🐸', '🐷'];   // khách: mèo nón lá, trâu khăn rằn, cún khăn đỏ, vịt áo dài, ếch, bà heo
 
 /* Hỗ trợ chọn trước khi mở bán, có tác dụng suốt cả ca. Mỗi lần dùng tốn một cái. */
 GB.PREPS = [

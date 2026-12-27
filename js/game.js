@@ -105,13 +105,20 @@ GB.Level.prototype.update = function (dt) {
   if (this.endless ? this.lost >= GB.Meta.LIVES : this.spawned >= this.cfg.customers && !this.customers.some(Boolean)) this.finish();
 };
 
+/* Ưu tiên con vật chưa có mặt ở quán, để hai khách giống nhau không đứng cạnh nhau. */
+GB.Level.prototype.newFace = function () {
+  const all = GB.FACES.map((_, i) => i), free = all.filter(i => !this.customers.some(c => c && c.face === i));
+  const from = free.length ? free : all;
+  return from[Math.floor(Math.random() * from.length)];
+};
+
 GB.Level.prototype.spawnCustomer = function (slot) {
   const pool = this.cfg.pool;
   const n = this.cfg.maxItems > 1 && Math.random() < this.cfg.multi ? 2 : 1;
   const orders = [];
   for (let i = 0; i < n; i++) orders.push({ key: pool[Math.floor(Math.random() * pool.length)], done: false });
   this.customers[slot] = {
-    face: Math.floor(Math.random() * GB.FACES.length),
+    face: this.newFace(),
     orders: orders, pat: this.cfg.patience, max: this.cfg.patience, mood: 'happy',
   };
   this.spawned++; this.dirty = true; this.fx.push('arrive');

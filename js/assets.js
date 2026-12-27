@@ -68,6 +68,7 @@ GB.ART = 'code';
       });
       r.dishes.forEach(d => { const n = d.split('+').length; if (n > 1) set('dish.' + d, n > 2 ? 'dish.' + d.split('+')[0] + '+all' : ''); });
     });
+    GB.FACES.forEach((_, i) => ['happy', 'neutral', 'angry'].forEach(m => set('face.' + i + '.' + m)));
     ['login', 'happy', 'duty', 'ach', 'quest', 'endless', 'piggy', 'shop'].forEach(k => set('meta.' + k));
     ['noburn', 'calm', 'extra'].forEach(k => set('prep.' + k));
     ['chest', 'gear', 'sound', 'music', 'vibrate', 'lock', 'globe', 'book', 'map', 'tools'].forEach(k => set('ui.' + k));
@@ -97,6 +98,7 @@ GB.ART = 'code';
       .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   }
 
+  if (GB.ART !== 'code') GB.FACES.length = 4;          // bộ hình cũ chỉ có 4 khách
   GB.ASSETS = A;
 })();
 

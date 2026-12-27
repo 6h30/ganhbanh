@@ -5,7 +5,10 @@ import os, json, hashlib
 from PIL import Image, ImageDraw
 
 BG = (242, 184, 75)            # vàng nghệ, cùng tông tường quán
-SPRITE = 'assets/banhran/ran_cooked.png'
+CODE_ART = "GB.ART = 'code'" in open('js/assets.js', encoding='utf8').read()
+SPRITE = 'assets/art/base_ran_cooked.webp' if CODE_ART else 'assets/banhran/ran_cooked.png'
+# Bộ hình không dùng thì không tải về máy người chơi
+SKIP = ('assets/banhran', 'assets/customers', 'assets/gen', 'assets/ui') if CODE_ART else ('assets/art',)
 
 def icon(size, scale):
     """Nền vàng + hình bánh ở giữa. scale: phần cạnh mà bánh chiếm."""
@@ -53,6 +56,8 @@ with open('manifest.webmanifest', 'w', encoding='utf8', newline='\n') as f:
 files = ['index.html', 'manifest.webmanifest']
 for top in ('css', 'js', 'assets'):
     for root, _, names in os.walk(top):
+        if root.replace('\\', '/').startswith(SKIP):
+            continue
         for n in sorted(names):
             if n.lower().endswith(('.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.mp3', '.ogg')):
                 files.append(os.path.join(root, n).replace('\\', '/'))

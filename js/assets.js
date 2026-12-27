@@ -1,6 +1,8 @@
 /* Hình ảnh. Khóa nào chưa khai báo ở GB.ASSETS sẽ tự dùng emoji làm hình tạm.
-   Hình được cắt từ thư mục art/ bằng tools/slice.py. Danh sách khóa: xem assets/README.md */
+   Có hai bộ hình: 'code' (vẽ bằng tools/art/, nằm ở assets/art/) và 'gpt' (cắt từ art/ bằng tools/slice.py).
+   Đổi bộ: sửa GB.ART bên dưới rồi chạy lại tools/build_pwa.py. */
 window.GB = window.GB || {};
+GB.ART = 'code';
 
 (function () {
   const A = {};
@@ -53,6 +55,47 @@ window.GB = window.GB || {};
     A['drink.' + r.drink.id] = G + 'drink_' + r.drink.id + '.png';
     A['drink.' + r.drink.id + '.empty'] = G + 'drink_' + r.drink.id + '_empty.png';
   });
+
+  // ----- Bộ hình vẽ bằng code: ghi đè mọi khóa ở trên -----
+  if (GB.ART === 'code') {
+    const X = 'assets/art/', set = (k, f) => { A[k] = X + (f || k).replace(/[.+]/g, '_') + '.webp'; };
+    Object.keys(A).forEach(k => { if (/^(face|ui|bg|top|drink)\./.test(k)) set(k); else if (/^(dish|dough|base)\./.test(k)) delete A[k]; });
+    GB.RESTAURANTS.forEach(r => {
+      set('station.' + r.id + '.cooker', 'cooker.' + r.set); set('station.' + r.id + '.plate', 'plate');
+      r.bases.forEach(b => {
+        ['raw', 'cooked', 'burnt'].forEach(st => set('base.' + b.id + '.' + st)); set('dough.' + b.id);
+        if (r.set === 'banhran') set('base.' + b.id + '.frying');
+      });
+      r.dishes.forEach(d => { const n = d.split('+').length; if (n > 1) set('dish.' + d, n > 2 ? 'dish.' + d.split('+')[0] + '+all' : ''); });
+    });
+    ['login', 'happy', 'duty', 'ach', 'quest', 'endless', 'piggy', 'shop'].forEach(k => set('meta.' + k));
+    ['noburn', 'calm', 'extra'].forEach(k => set('prep.' + k));
+    ['chest', 'gear', 'sound', 'music', 'vibrate', 'lock', 'globe', 'book', 'map', 'tools'].forEach(k => set('ui.' + k));
+
+    // Emoji còn trong chữ của giao diện được thay bằng icon cùng bộ
+    const EMO = { '🪙': 'ui.coin', '💎': 'ui.gem', '⚙': 'ui.gear', '🔒': 'ui.lock', '🔥': 'ui.flame', '👥': 'ui.customers', '👍': 'ui.thumb', '🗑': 'ui.trash', '⏱': 'ui.timer',
+      '🔊': 'ui.sound', '🎵': 'ui.music', '📳': 'ui.vibrate', '📘': 'ui.book', '🌐': 'ui.globe', '🎁': 'meta.login', '🧰': 'ui.chest', '🏆': 'meta.ach', '🐷': 'meta.piggy',
+      '😍': 'ui.boost_love', '🍭': 'ui.boost_candy', '🛎': 'ui.boost_bell', '🧤': 'prep.noburn', '🍵': 'prep.calm', '⏰': 'prep.extra', '🍽': 'station.ran.plate' };
+    const RE = new RegExp('(' + Object.keys(EMO).join('|') + ')\\uFE0F?', 'u');
+    const swap = n => {
+      const parts = n.nodeValue.split(RE); if (parts.length < 2 || !n.parentNode) return;
+      const f = document.createDocumentFragment();
+      parts.forEach(p => {
+        if (!EMO[p]) { if (p) f.appendChild(document.createTextNode(p)); return; }
+        const im = document.createElement('img'); im.className = 'emo'; im.alt = ''; im.draggable = false; im.src = A[EMO[p]]; f.appendChild(im);
+      });
+      n.parentNode.replaceChild(f, n);
+    };
+    const scan = el => {
+      if (el.nodeType === 3) return swap(el);
+      if (el.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = [];
+      while (w.nextNode()) list.push(w.currentNode);
+      list.forEach(swap);
+    };
+    new MutationObserver(ms => ms.forEach(m => m.type === 'childList' ? m.addedNodes.forEach(scan) : scan(m.target)))
+      .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
 
   GB.ASSETS = A;
 })();

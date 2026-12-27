@@ -508,3 +508,12 @@ html, body { overscroll-behavior: none; }
 .sright { padding-right: 56px; }
 .ushop { margin-right: 50px; }
 @media (max-height: 460px) { .buy { min-height: 38px; } .bst small { font-size: 10px; } }
+
+/* ---------- Bộ hình vẽ bằng code ---------- */
+.emo { height: 1.25em; width: 1.25em; object-fit: contain; vertical-align: -.28em; }
+.mbtn .mi { height: 7.4cqh; width: 7.4cqh; object-fit: contain; display: block; }
+.mbtn span { line-height: 0; }
+.day .gift, .prize, .sitem .big, .vico, .prep, .spic i { line-height: 1; }
+.prep .emo { height: 1.5em; width: 1.5em; vertical-align: middle; }
+.piggy .emo { height: 1.4em; width: 1.4em; }
+.shopcard .spic i .emo { filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }

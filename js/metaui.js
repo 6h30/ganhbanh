@@ -25,7 +25,7 @@ GB.MetaUI = (function () {
   /* ---------- Nút ở màn hình chính ---------- */
   function homeHTML() {
     const b = M.badges();
-    const btn = (act, icon, label, dot) => '<button class="mbtn" data-act="m-' + act + '"><span>' + icon + '</span><small>' + label + '</small>' +
+    const btn = (act, icon, label, dot) => '<button class="mbtn" data-act="m-' + act + '"><span>' + GB.sprite('meta.' + act, icon, 'mi') + '</span><small>' + label + '</small>' +
       (dot ? '<i class="dot" role="img" aria-label="' + t('Có quà chờ nhận', 'Reward waiting') + '"></i>' : '') + '</button>';
     return '<div class="hcol left">' +
         btn('login', '🎁', t('Quà mỗi ngày', 'Daily gift'), b.login) + btn('happy', '😊', t('Niềm vui', 'Happiness'), b.happy) +
